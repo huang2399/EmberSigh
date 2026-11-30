@@ -391,3 +391,45 @@
   45%{box-shadow:0 0 0 9px rgba(168,140,93,.14);}
   100%{box-shadow:0 0 0 0 rgba(168,140,93,0);}
 }
+
+/* ───────────────────────────────────────────────────────────────
+   手机外框锁定：尺寸不受页面字体放大 / 内容多少影响
+   （微信/手机浏览器会自动放大文字，此前会让外框看起来忽大忽小）
+   ─────────────────────────────────────────────────────────────── */
+.phone-mock,.phone-mock *{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+.phone-mock{
+  --pm-w:238px;--pm-h:510px;
+  display:flex;flex-direction:column;
+  width:var(--pm-w)!important;height:var(--pm-h)!important;
+  flex:none;overflow:hidden;
+}
+.pm-view{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;}
+.pm-view::-webkit-scrollbar{display:none;}
+.pm-tabbar{flex:none;}
+@media(max-width:960px){.phone-mock{--pm-w:230px;--pm-h:500px;}}
+
+/* ───────────────────────────────────────────────────────────────
+   嗅觉实验室 · 12 场景库 / 综合推荐
+   ─────────────────────────────────────────────────────────────── */
+.scene-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;}
+.scene-chip{display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--serif);font-size:11px;color:var(--ink-soft);
+  padding:6px 10px;border-radius:100px;border:1px solid var(--line);
+  background:rgba(255,255,255,.48);cursor:pointer;transition:all .18s;}
+.scene-chip i{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(80,64,46,.12);}
+.scene-chip:hover{border-color:var(--gold);color:var(--ink);background:#fff;transform:translateY(-1px);}
+.scene-chip.on{border-color:rgba(125,148,113,.7);background:rgba(125,148,113,.14);color:var(--ink);font-weight:600;}
+.rec-bar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.btn-rec{font-family:var(--serif);font-size:12px;color:#fbf7f0;cursor:pointer;
+  padding:8px 15px;border:0;border-radius:9px;background:linear-gradient(135deg,#4a6149,#33483a);
+  box-shadow:0 8px 18px -10px rgba(51,72,58,.8);transition:transform .18s;}
+.btn-rec:hover{transform:translateY(-1px);}
+.btn-rec.ghost{color:var(--ink-soft);background:rgba(255,255,255,.55);border:1px solid var(--line);box-shadow:none;}
+.btn-rec.ghost:hover{color:var(--ink);border-color:var(--gold);}
+.rec-reason{margin-top:9px;font-family:var(--serif);font-size:11px;line-height:1.7;color:var(--ink-soft);
+  padding:9px 12px;border-radius:9px;background:rgba(120,110,92,.06);border:1px solid rgba(120,110,92,.14);}
+@media(max-width:640px){
+  .scene-chip{font-size:11px;padding:6px 9px;}
+  .btn-rec{font-size:12px;padding:8px 12px;}
+  .rec-reason{font-size:10.5px;}
+}

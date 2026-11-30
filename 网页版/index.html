@@ -2400,13 +2400,21 @@ body{font-size:19px}
             </div>
           </div>
 
-          <div class="col-label" style="margin-top:5px;">场景预设 · PRESETS</div>
+          <div class="col-label" style="margin-top:5px;">快捷预设 · PRESETS</div>
           <div class="presets">
             <button class="preset" data-p="morning"><i style="background:#e2a24b"></i>清晨山坡</button>
             <button class="preset" data-p="forest"><i style="background:#7d9471"></i>正午密林</button>
             <button class="preset" data-p="dusk"><i style="background:#c9a86f"></i>黄昏暖室</button>
             <button class="preset" data-p="sleep"><i style="background:#9d8ec7"></i>深夜安眠</button>
           </div>
+
+          <div class="col-label" style="margin-top:14px;">场景库 · 12 SCENES</div>
+          <div class="scene-chips" id="sceneChips"></div>
+          <div class="rec-bar">
+            <button type="button" class="btn-rec" id="labRecBtn">✦ 为我推荐</button>
+            <button type="button" class="btn-rec ghost" id="labRecNext">换一个</button>
+          </div>
+          <div class="rec-reason" id="labRecReason">推荐依据：时间契合 25% + 意图命中 35% + 偏好匹配 20% + 环境状态 10% + 你的反馈 10%。</div>
 
           <button class="btn-noise" id="labNoise">模拟翻身噪音</button>
         </div>
@@ -4168,55 +4176,161 @@ document.querySelectorAll('.vial').forEach(function(v){
   });
 });
 
-/* 预设 */
-var PRESETS = {
-  morning: { pine:4,  citrus:56, lavender:14 },
-  forest:  { pine:58, citrus:8,  lavender:14 },
-  dusk:    { pine:44, citrus:28, lavender:8  },
-  sleep:   { pine:5,  citrus:5,  lavender:72 }
-};
+/* ═════════ 12 场景库（自然 / 生活 / 功能，覆盖全天 24h） ═════════
+   每个场景绑定：三通道比例、最佳时刻、声音、灯光、意图标签。
+   嗅觉实验室的瓶身 / 比例 / 情绪预测 / 时间轴 / 推荐全部由这里驱动。 */
+var SCENES = [
+  { id:'meditation',  name:'冥想呼吸', en:'Meditation',   t:4.5,  r:{pine:35,citrus:15,lavender:50}, sound:'静音',     light:'暖色微亮', tags:['安静','冥想','放松','安静下来','静音'] },
+  { id:'wake',        name:'晨间唤醒', en:'Morning Wake', t:6,    r:{pine:10,citrus:65,lavender:25}, sound:'轻柔海浪', light:'中性亮',   tags:['清醒','唤醒','早晨','晨间'] },
+  { id:'citrus_dawn', name:'晨光柑橘', en:'Citrus Dawn',  t:7.5,  r:{pine:15,citrus:70,lavender:15}, sound:'轻柔海浪', light:'中性亮',   tags:['清新','柑橘','明亮','早晨','橙'] },
+  { id:'rainy_pine',  name:'雨后松林', en:'Rainy Pine',   t:9,    r:{pine:60,citrus:8,lavender:32},  sound:'森林雨声', light:'暖色低亮', tags:['雨','森林','松木','助眠','放松','木质'] },
+  { id:'deep_focus',  name:'深度专注', en:'Deep Focus',   t:11,   r:{pine:55,citrus:30,lavender:15}, sound:'山间溪流', light:'中性中等', tags:['专注','看书','阅读','工作','清醒'] },
+  { id:'bamboo',      name:'竹影溪畔', en:'Bamboo Stream',t:13,   r:{pine:45,citrus:20,lavender:35}, sound:'山间溪流', light:'中性中等', tags:['溪流','小溪','流水','自然','安静','放松'] },
+  { id:'book_cafe',   name:'旧书与咖啡',en:'Book & Coffee',t:15,  r:{pine:60,citrus:25,lavender:15}, sound:'山间溪流', light:'暖色中等', tags:['专注','阅读','书','咖啡','木质'] },
+  { id:'sea_breeze',  name:'海盐晚风', en:'Sea Breeze',   t:17,   r:{pine:20,citrus:55,lavender:25}, sound:'轻柔海浪', light:'暖色低亮', tags:['海','海浪','海边','晚风','清新','放松'] },
+  { id:'snow_fir',    name:'雪后冷杉', en:'Snow Fir',     t:19,   r:{pine:70,citrus:10,lavender:20}, sound:'森林雨声', light:'暖色低亮', tags:['森林','松木','冬季','木质','专注'] },
+  { id:'fireside',    name:'暖室壁炉', en:'Fireside',     t:20.5, r:{pine:65,citrus:20,lavender:15}, sound:'森林雨声', light:'暖色低亮', tags:['温暖','木质','放松','家','暖室'] },
+  { id:'rainy_window',name:'雨夜车窗', en:'Rainy Window', t:22,   r:{pine:45,citrus:10,lavender:45}, sound:'森林雨声', light:'暖色微亮', tags:['雨','夜晚','放松','助眠'] },
+  { id:'wind_down',   name:'睡前缓冲', en:'Wind Down',    t:23,   r:{pine:20,citrus:10,lavender:70}, sound:'轻柔海浪', light:'暖色低亮', tags:['助眠','安眠','放松','睡前','安静'] }
+];
+function sceneById(id){ for(var i=0;i<SCENES.length;i++) if(SCENES[i].id===id) return SCENES[i]; return null; }
+function scaleRecipe(r){
+  var sum = r.pine+r.citrus+r.lavender || 1, k = Math.min(CAP,78)/sum;
+  return { pine:r.pine*k, citrus:r.citrus*k, lavender:r.lavender*k };
+}
+var currentSceneId = '';
+var lastIntentTags = [];
+var recRank = [], recCursor = 0;
+
+/* 应用一个场景：真实改写实验室全局 mix，其余渲染链路自动跟随 */
+function applyScene(id){
+  var s = sceneById(id); if(!s) return;
+  currentSceneId = id;
+  customBlendName = s.name;
+  mix = normalize(scaleRecipe(s.r));
+  labGoTo(mix, 850);
+  document.querySelectorAll('.preset').forEach(function(b){ b.classList.remove('on'); });
+  document.querySelectorAll('.scene-chip').forEach(function(b){ b.classList.toggle('on', b.dataset.scene===id); });
+  if($('tlPhase')) $('tlPhase').textContent = s.name+' · '+s.en;
+  emitAroma();
+  var dash = document.querySelector('.dash');
+  if(dash){ dash.classList.remove('recipe-sync'); void dash.offsetWidth; dash.classList.add('recipe-sync'); }
+}
+
+/* 综合推荐打分：时间 25% + 意图 35% + 偏好 20% + 环境 10% + 反馈 10% */
+function getPrefSafe(){ return window.EmberSighAI && window.EmberSighAI.getPreference ? window.EmberSighAI.getPreference() : {}; }
+function scoreParts(s){
+  var d = new Date(), h = d.getHours()+d.getMinutes()/60;
+  var dist = Math.abs(((h-s.t+12+24)%24)-12);
+  var timeFit = 1-Math.min(1,dist/9);
+  var hits = 0;
+  lastIntentTags.forEach(function(tag){
+    if(s.tags.some(function(t){ return t.indexOf(tag)>=0 || tag.indexOf(t)>=0; })) hits++;
+  });
+  var intentFit = lastIntentTags.length ? Math.min(1,hits/Math.min(2,lastIntentTags.length)) : .5;
+  var pref = getPrefSafe(), aroma = (pref.aroma||'')+' '+(pref.feedback||'');
+  var dom = s.r.lavender>=s.r.pine && s.r.lavender>=s.r.citrus ? '薰衣草' : (s.r.pine>=s.r.citrus ? '松木' : '柑橘');
+  var prefFit = .55;
+  if(/不开香|不要香|无香/.test(aroma)) prefFit = s.r.lavender>=60 ? .9 : .45;
+  else if(aroma.indexOf(dom)>=0) prefFit = 1;
+  else if(/薰衣草/.test(aroma) && s.r.lavender>=40) prefFit = .75;
+  else if(/松木/.test(aroma) && s.r.pine>=40) prefFit = .75;
+  var envFit = labAlert ? (s.r.lavender>=60 ? 1 : .35) : 1;
+  var fbFit = .5;
+  if(pref.feedbackScene===s.id){
+    if(/great|喜欢|☺/.test(pref.feedback||'')) fbFit = 1;
+    else if(/bad|不喜欢|☹/.test(pref.feedback||'')) fbFit = .15;
+    else fbFit = .6;
+  }
+  return { timeFit:timeFit, intentFit:intentFit, prefFit:prefFit, envFit:envFit, fbFit:fbFit };
+}
+function scoreScene(s){
+  var p = scoreParts(s);
+  return .25*p.timeFit + .35*p.intentFit + .2*p.prefFit + .1*p.envFit + .1*p.fbFit;
+}
+function reasonText(s){
+  var p = scoreParts(s);
+  return '推荐「'+s.name+'」：时间契合 '+Math.round(p.timeFit*100)+'% · 意图命中 '+Math.round(p.intentFit*100)+
+    '% · 偏好匹配 '+Math.round(p.prefFit*100)+'% · 环境 '+Math.round(p.envFit*100)+
+    '% · 反馈 '+Math.round(p.fbFit*100)+'%（权重 25/35/20/10/10）';
+}
+function rankedScenes(){ return SCENES.slice().sort(function(a,b){ return scoreScene(b)-scoreScene(a); }); }
+
+/* 场景按钮 + 推荐按钮 */
+(function initSceneChips(){
+  var box = $('sceneChips'); if(!box) return;
+  SCENES.forEach(function(s){
+    var b = document.createElement('button');
+    b.type='button'; b.className='scene-chip'; b.dataset.scene=s.id;
+    var c = blendRGB(scaleRecipe(s.r));
+    var pct = Math.round(s.r.pine/(s.r.pine+s.r.citrus+s.r.lavender)*100);
+    b.innerHTML = '<i style="background:'+hex(c)+'"></i>'+s.name;
+    b.title = s.en+' · 松木 '+pct+'% · '+s.sound;
+    b.addEventListener('click', function(){
+      if(labAlert){ toast('退让中 · 香氛通道已锁闭','⚠','warn'); return; }
+      applyScene(s.id); recRank=[];
+      if($('labRecReason')) $('labRecReason').textContent = '已手动选择 · '+s.name+'（'+s.en+'）· '+s.sound+' / '+s.light;
+      toast('已切换 · '+s.name,'✧');
+    });
+    box.appendChild(b);
+  });
+  var rb = $('labRecBtn'), nb = $('labRecNext');
+  function doRec(next){
+    if(!recRank.length){ recRank = rankedScenes(); recCursor = 0; }
+    else if(next){ recCursor = (recCursor+1)%recRank.length; }
+    var s = recRank[recCursor]; if(!s) return;
+    applyScene(s.id);
+    if($('labRecReason')) $('labRecReason').textContent = reasonText(s);
+    toast('已按综合推荐应用 · '+s.name, '✦');
+  }
+  if(rb) rb.addEventListener('click', function(){
+    if(labAlert){ toast('退让中 · 香氛通道已锁闭','⚠','warn'); return; }
+    recRank=[]; recCursor=0; doRec(false);
+  });
+  if(nb) nb.addEventListener('click', function(){
+    if(labAlert){ toast('退让中 · 香氛通道已锁闭','⚠','warn'); return; }
+    doRec(recRank.length>0);
+  });
+})();
+
+/* 快捷预设 → 映射到场景库 */
+var PRESETS = { morning:'citrus_dawn', forest:'rainy_pine', dusk:'fireside', sleep:'wind_down' };
 document.querySelectorAll('.preset').forEach(function(btn){
   btn.addEventListener('click', function(){
     if(labAlert) return;
-    var p = PRESETS[btn.dataset.p];
-    mix = { pine:p.pine, citrus:p.citrus, lavender:p.lavender };
-    customBlendName = '';
-    labGoTo(mix, 1000);
+    var id = PRESETS[btn.dataset.p], s = sceneById(id); if(!s) return;
+    applyScene(id);
     document.querySelectorAll('.preset').forEach(function(b){ b.classList.toggle('on', b===btn); });
-    emitAroma();
     var i = 0;
-    Object.keys(p).forEach(function(k){
-      if(p[k] > 0 && i < 3){
-        setTimeout(function(){ droplet(k, true); }, i*160);
-        i++;
-      }
+    Object.keys(s.r).forEach(function(k){
+      if(s.r[k] > 0 && i < 3){ setTimeout(function(){ droplet(k, true); }, i*160); i++; }
     });
     toast('已切换 · ' + btn.textContent.trim(), '✧');
   });
 });
 
-/* 时间轴曲线 */
-var TL = [
-  { t:6,  r:{ pine:4,  citrus:54, lavender:16 }, label:'清晨 · 柑橘唤醒' },
-  { t:12, r:{ pine:58, citrus:10, lavender:14 }, label:'正午 · 松木专注' },
-  { t:18, r:{ pine:42, citrus:30, lavender:10 }, label:'黄昏 · 暖室木质' },
-  { t:22, r:{ pine:5,  citrus:5,  lavender:72 }, label:'深夜 · 薰衣草安眠' }
-];
+/* 时间轴曲线：由 12 场景库按时刻环形插值，全天 24h 都在变化 */
 function tlRecipe(h){
-  if(h <= TL[0].t) return { r:TL[0].r, label:TL[0].label };
-  for(var i=0;i<TL.length-1;i++){
-    var a = TL[i], b = TL[i+1];
-    if(h >= a.t && h <= b.t){
-      var f = (h-a.t)/(b.t-a.t);
-      return {
-        r:{ pine: lerp(a.r.pine,b.r.pine,f), citrus: lerp(a.r.citrus,b.r.citrus,f), lavender: lerp(a.r.lavender,b.r.lavender,f) },
-        label: f < .5 ? a.label : b.label
-      };
-    }
-  }
-  var last = TL[TL.length-1];
-  return { r:last.r, label:last.label };
+  var arr = SCENES.slice().sort(function(a,b){ return a.t-b.t; });
+  var prev = arr[arr.length-1], pt = prev.t-24;
+  for(var i=0;i<arr.length;i++){ if(arr[i].t<=h){ prev=arr[i]; pt=arr[i].t; } }
+  var next = null, nt = 0;
+  for(var j=0;j<arr.length;j++){ if(arr[j].t>h){ next=arr[j]; nt=arr[j].t; break; } }
+  if(!next){ next=arr[0]; nt=arr[0].t+24; }
+  var f = (h-pt)/((nt-pt)||1);
+  var r = { pine:lerp(prev.r.pine,next.r.pine,f), citrus:lerp(prev.r.citrus,next.r.citrus,f), lavender:lerp(prev.r.lavender,next.r.lavender,f) };
+  var near = f<.5 ? prev : next;
+  return { r:r, label:near.name+' · '+near.en, name:near.name };
 }
+
+/* 对外暴露：供 AI 模块与反馈模块读写 */
+window.EmberSighLab = {
+  scenes: SCENES,
+  recommend: rankedScenes,
+  apply: applyScene,
+  currentSceneId: function(){ return currentSceneId; },
+  setIntent: function(tags){ lastIntentTags = tags||[]; recRank=[]; }
+};
 var slider = $('tlSlider');
 slider.addEventListener('input', function(){
   var h = parseFloat(slider.value);
@@ -4226,9 +4340,11 @@ slider.addEventListener('input', function(){
   $('tlPhase').textContent = rec.label;
   if(labAlert) return;
   mix = { pine:rec.r.pine, citrus:rec.r.citrus, lavender:rec.r.lavender };
-  customBlendName = '';
+  customBlendName = rec.name;
+  currentSceneId = '';
   labGoTo(mix, 420);
   document.querySelectorAll('.preset').forEach(function(p){ p.classList.remove('on'); });
+  document.querySelectorAll('.scene-chip').forEach(function(b){ b.classList.remove('on'); });
   emitAroma();
 });
 
@@ -4329,16 +4445,23 @@ function syncLabClock(){
   $('tlPhase').textContent = rec.label;
   if(!labAlert){
     mix = { pine:rec.r.pine, citrus:rec.r.citrus, lavender:rec.r.lavender };
-    customBlendName = '';
+    customBlendName = rec.name;
+    currentSceneId = '';
     labGoTo(mix, 800);
   }
   document.querySelectorAll('.preset').forEach(function(p){ p.classList.remove('on'); });
+  document.querySelectorAll('.scene-chip').forEach(function(b){ b.classList.remove('on'); });
   emitAroma();
 }
 
 /* 切换到实验室 Tab 时重新对齐真实时间（跨 Tab 联动不丢失） */
 window.addEventListener('hashchange', function(){
   if(location.hash === '#lab') syncLabClock();
+});
+
+/* AI 环境方案的意图标签 → 实验室推荐打分（意图命中权重 35%） */
+window.addEventListener('ember:intent-tags', function(e){
+  if(window.EmberSighLab) window.EmberSighLab.setIntent((e.detail && e.detail.tags) || []);
 });
 
 /* AI 香氛构思（下方）→ 嗅觉实验室（上方）实时联动：
@@ -4349,10 +4472,14 @@ window.addEventListener('ember:lab-recipe', function(e){
   var sum = p + c + l;
   if(sum <= 0) return;
   customBlendName = d.name || '';
+  currentSceneId = '';
+  if(d.tags && d.tags.length && window.EmberSighLab) window.EmberSighLab.setIntent(d.tags);
   var scale = Math.min(CAP, 78) / sum;
   mix = normalize({ pine:p*scale, citrus:c*scale, lavender:l*scale });
   labGoTo(mix, 900);
   document.querySelectorAll('.preset').forEach(function(b){ b.classList.remove('on'); });
+  document.querySelectorAll('.scene-chip').forEach(function(b){ b.classList.remove('on'); });
+  if($('tlPhase') && d.name) $('tlPhase').textContent = d.name+' · AI 构思';
   emitAroma();
   var dash = document.querySelector('.dash');
   if(dash){ dash.classList.remove('recipe-sync'); void dash.offsetWidth; dash.classList.add('recipe-sync'); }

@@ -33,7 +33,8 @@
   var PREF_KEY = 'embersigh_ai_demo_pref_v1';
   var DEFAULT_PREF = {
     scene: '雨夜安眠', sound: '森林雨声 · 低音量', aroma: '深夜不开香氛',
-    light: '暖色 · 低亮度', feedback: '雨声再小一点更好', recommend: '海浪轻眠'
+    light: '暖色 · 低亮度', feedback: '雨声再小一点更好', recommend: '海浪轻眠',
+    feedbackScene: ''
   };
   function getPreference() {
     if (adapters.memory && typeof adapters.memory.load === 'function') {
@@ -214,6 +215,8 @@
     if (source) source.textContent = scene.sourceText || '本次由本地关键词规则生成（非固定文案）。';
     var mode = $('aiSourceMode');
     if (mode) mode.textContent = adapters.model ? '模型适配器已接入' : '本地规则模拟 · 非固定文案';
+    // 把本次意图标签交给嗅觉实验室，参与综合推荐打分
+    try { window.dispatchEvent(new CustomEvent('ember:intent-tags', { detail: { tags: scene.hits || [] } })); } catch (e) {}
 
     var view = $('aiViewLink');
     if (view) {
@@ -380,10 +383,18 @@
       var empty = $('labAiEmpty'), out = $('labAiOutput');
       if (empty) empty.style.display = 'none';
       if (out) out.style.display = 'block';
+      var tags = [];
+      if (/雨|rain/.test(t)) tags.push('雨');
+      if (/森林|松|pine/.test(t)) tags.push('森林');
+      if (/薰衣草|助眠|安眠|放松/.test(t)) tags.push('助眠');
+      if (/柑橘|橙|citrus/.test(t)) tags.push('柑橘');
+      if (/海|wave/.test(t)) tags.push('海');
+      if (/专注|看书|阅读|工作/.test(t)) tags.push('专注');
+      if (/安静|静音/.test(t)) tags.push('安静');
       /* 关键联动：把本次配方广播给上方嗅觉实验室，由实验室真实改写瓶身/比例/预测 */
       try {
         window.dispatchEvent(new CustomEvent('ember:lab-recipe', {
-          detail: { name: recipeName, ratio: { pine: pine, citrus: cit, lavender: lav }, sound: soundName, light: '暖色低亮' }
+          detail: { name: recipeName, ratio: { pine: pine, citrus: cit, lavender: lav }, sound: soundName, light: '暖色低亮', tags: tags }
         }));
       } catch (e) {}
       window.toast && window.toast('配方已生成，并同步到上方嗅觉实验室', '✦');
@@ -394,7 +405,10 @@
       b.addEventListener('click', function () {
         document.querySelectorAll('.ai-fb-btn').forEach(function (x) { x.classList.remove('picked'); });
         b.classList.add('picked');
-        var p = getPreference(); p.feedback = '对香氛推荐：' + (b.dataset.fb || '') + '（演示）';
+        var p = getPreference();
+        var sid = window.EmberSighLab && window.EmberSighLab.currentSceneId && window.EmberSighLab.currentSceneId();
+        p.feedback = '对香氛推荐：' + (b.dataset.fb || '') + '（演示）' + (sid ? ':' + sid : '');
+        p.feedbackScene = sid || '';   // 参与实验室推荐打分的「反馈记忆」权重
         savePreference(p);
         var s = $('labFbSaved'); if (s) s.classList.add('show');
         window.toast && window.toast('反馈已记录（演示数据）', '✓');
