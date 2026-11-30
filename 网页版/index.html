@@ -1020,6 +1020,59 @@ table.pins td.gpio{font-family:var(--mono);font-size:9.5px;}
   mix-blend-mode:soft-light;opacity:.95;
 }
 
+/* ── A2. Hero 手机 App → 香氛机实时联动覆盖层 ──
+   手机界面每次操作广播状态到 #heroStage 的 data-app-* 属性，这里逐项呈现肉眼可见变化 */
+.hero-live{position:absolute;inset:0;z-index:4;pointer-events:none;container-type:size;
+  opacity:0;transition:opacity .4s;}
+.hero-live.on{opacity:1;}
+/* 屏幕：覆盖产品图原有屏幕区域，显示手机当前设置（时间/模式/场景/香氛/亮度） */
+.hl-screen{
+  position:absolute;left:20%;top:45%;width:30%;height:38%;border-radius:16%/11%;
+  background:linear-gradient(155deg,rgba(9,15,19,.95),rgba(16,26,31,.93));
+  border:1px solid rgba(180,214,214,.28);box-shadow:inset 0 1px 10px rgba(0,0,0,.6),0 3px 14px rgba(0,0,0,.35);
+  padding:7% 8%;display:flex;flex-direction:column;justify-content:space-between;
+  color:#dcecec;font-family:var(--mono);overflow:hidden;
+}
+.hl-screen::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(125deg,rgba(255,255,255,.1),transparent 38%);}
+.hl-row{display:flex;align-items:baseline;justify-content:space-between;gap:2%;}
+.hl-row b{font-size:6cqw;font-weight:600;letter-spacing:.02em;line-height:1;flex:none;}
+.hl-row span{font-size:2.8cqw;letter-spacing:.04em;color:#9fc4c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hl-scene{font-size:3.6cqw;letter-spacing:.02em;color:#f0e2c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  padding:5% 0;border-top:1px solid rgba(220,236,236,.14);border-bottom:1px solid rgba(220,236,236,.14);}
+.hl-foot{display:flex;justify-content:space-between;gap:3%;font-size:2.7cqw;letter-spacing:.02em;color:#9fc4c2;white-space:nowrap;}
+#heroStage[data-app-aroma="on"] .hl-foot #hlAroma{color:#e9c98a;}
+/* 底部灯环：亮度由手机「亮度」滑杆驱动，关灯立即熄灭 */
+.hl-ring{
+  position:absolute;left:25%;bottom:7.5%;width:50%;height:4.2%;border-radius:50%;
+  background:linear-gradient(90deg,rgba(255,208,132,.1),rgba(255,214,150,.95) 28%,rgba(255,228,176,1) 50%,rgba(255,214,150,.95) 72%,rgba(255,208,132,.1));
+  box-shadow:0 0 calc(6px + 22px * var(--hl-bright,1)) calc(2px + 6px * var(--hl-bright,1)) rgba(255,190,110,.62);
+  opacity:calc(.1 + .9 * var(--hl-bright,1));filter:blur(calc(3px - 2px * var(--hl-bright,1)));
+  transition:opacity .35s,box-shadow .35s,filter .35s;
+}
+/* 顶部雾气：手机「香氛」开启时出现，关闭立刻停 */
+.hl-mist{position:absolute;left:30%;top:0;width:22%;height:36%;opacity:0;transition:opacity .5s;}
+#heroStage[data-app-aroma="on"] .hl-mist{opacity:.9;}
+.hl-mist i{position:absolute;bottom:0;width:36%;height:100%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.62),rgba(255,255,255,.16) 52%,transparent 74%);
+  filter:blur(5px);animation:hlMistRise 3.6s ease-in-out infinite;}
+.hl-mist i:nth-child(1){left:4%;animation-delay:0s;}
+.hl-mist i:nth-child(2){left:34%;height:82%;animation-delay:1.2s;}
+.hl-mist i:nth-child(3){left:62%;height:66%;animation-delay:2.4s;}
+@keyframes hlMistRise{
+  0%{transform:translateY(18%) scale(.7);opacity:0;}
+  35%{opacity:.85;}
+  100%{transform:translateY(-46%) scale(1.25);opacity:0;}
+}
+/* 状态徽章：QUIET / CALMING / NOISE 与控制台同源 */
+.hl-badge{position:absolute;top:5%;right:6%;font-family:var(--mono);font-size:3.4cqw;letter-spacing:.08em;
+  padding:2.4% 4.2%;border-radius:999px;color:#cfe2e0;background:rgba(12,20,24,.7);
+  border:1px solid rgba(180,214,214,.35);box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;}
+#heroStage[data-app-state="calm"] .hl-badge{color:#bfe3d6;border-color:rgba(140,205,170,.5);}
+#heroStage[data-app-state="calming"] .hl-badge{color:#f0d9a6;border-color:rgba(224,184,110,.6);background:rgba(46,34,16,.72);}
+#heroStage[data-app-state="noise"] .hl-badge{color:#ffd2c8;border-color:rgba(214,96,73,.7);background:rgba(58,20,16,.78);}
+@media(prefers-reduced-motion:reduce){.hl-mist i{animation:none;}}
+
 /* ── B. 控制台：Canvas 环形音频频谱（替代静态呼吸圈） ── */
 .viz-rig{position:relative;width:190px;height:190px;flex:none;display:grid;place-items:center;}
 .viz-rig .breath-ring{width:112px;height:112px;z-index:1;}
@@ -1576,6 +1629,17 @@ body{font-size:19px}
                alt="EmberSigh One 产品渲染图" loading="eager"
                onerror="window.imgFallback?imgFallback(this):this.style.display='none'">
           <span class="hero-sheen" aria-hidden="true"></span>
+          <!-- 手机 App → 香氛机实时联动覆盖层（由 #heroStage[data-app-*] 驱动） -->
+          <div class="hero-live" id="heroLive" aria-hidden="true">
+            <div class="hl-mist" id="hlMist"><i></i><i></i><i></i></div>
+            <div class="hl-screen" id="hlScreen">
+              <div class="hl-row"><b id="hlTime">22:30</b><span id="hlMode">SLEEP</span></div>
+              <div class="hl-scene" id="hlScene">森林雨声 25%</div>
+              <div class="hl-foot"><span id="hlAroma">AROMA OFF</span><span id="hlBright">BR 18%</span></div>
+            </div>
+            <div class="hl-ring" id="hlRing"></div>
+            <div class="hl-badge" id="hlBadge">QUIET</div>
+          </div>
         </div>
         <!-- 手机 App 概念界面（真实商业产品质感，非 AI 仪表盘） -->
         <div class="phone-mock" aria-label="EmberSigh App 概念界面（可点击操作）">
@@ -3932,6 +3996,38 @@ window.addEventListener('aromaUpdate', function(e){
   if(linkEl && state !== 'noise'){
     linkEl.textContent = '🔗 联动状态：已与嗅觉实验室同步 (当前配方：' + aromaFootText() + ')';
   }
+});
+
+/* ══ Hero 手机 App → 香氛机实时联动 ══
+   手机端每次设置（场景/播放/灯光/亮度/香氛/音量）都广播 ember:phone-control，
+   这里让 Hero 产品机身的屏幕、灯环、雾气、徽章同步变化，并把状态写入控制台与实验室。 */
+window.addEventListener('ember:phone-control', function(e){
+  var d = e.detail || {};
+  var stage = $('heroStage'), live = $('heroLive');
+  if(!stage) return;
+  if(live) live.classList.add('on');
+  var bright = d.light ? (Number(d.bright)||0)/100 : 0;
+  stage.style.setProperty('--hl-bright', String(bright));
+  stage.dataset.appAroma = d.aroma ? 'on' : 'off';
+  stage.dataset.appState = d.state || 'calm';
+  stage.dataset.appScene = d.scene || '';
+  var sc = d.screen || {};
+  function txt(id, v){ var el = $(id); if(el && v !== undefined && v !== null) el.textContent = v; }
+  txt('hlTime', sc.time); txt('hlMode', sc.mode);
+  txt('hlScene', sc.scene); txt('hlAroma', sc.aroma); txt('hlBright', sc.bright);
+  txt('hlBadge', ({calm:'QUIET', calming:'CALMING', noise:'NOISE'})[d.state] || 'QUIET');
+
+  /* 同步控制台：TFT 的 AROMA / LIGHT 行 + 联动状态栏 + 日志 */
+  if(typeof scrFoot !== 'undefined' && scrFoot && state === 'calm'){
+    scrFoot.textContent = 'SCENE · ' + (d.sceneEn || d.scene || 'Forest Rain') + ' ' + (d.vol||0) + '% ｜ AROMA · ' + (d.aroma ? (aromaInfo.name||'当前配方') : 'OFF');
+  }
+  var ftA = $('ftAroma'); if(ftA) ftA.textContent = d.aroma ? aromaFootText() : 'OFF';
+  var linkEl = $('consoleLink');
+  if(linkEl && state !== 'noise'){
+    linkEl.textContent = '🔗 手机 App → 设备：' + (d.scene||'场景') + ' · 灯 ' + (d.light?d.bright+'%':'OFF') + ' · 香氛 ' + (d.aroma?'ON':'OFF');
+  }
+  /* 把 App 的灯光/香氛推给数字孪生，让左侧模拟器与右侧镜像一起变 */
+  postToSim({ type:'embersigh:app-control', light:d.light, bright:d.bright, aroma:d.aroma, sound:d.sound, vol:d.vol, scene:d.scene });
 });
 
 /* 初始化 */

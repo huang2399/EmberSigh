@@ -1607,6 +1607,27 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
       if (d.type === 'embersigh:ack') {
         log('ok', 'HW', '收到硬件物理响应信号 · ' + (d.line || 'ACK'));
       }
+      /* Hero 手机 App → 设备：把 App 设置写进协调器，由它统一驱动声/香/光 */
+      if (d.type === 'embersigh:app-control') {
+        var api = global.EmberSighSim, ctx = api && api.ctx, co = ctx && ctx.coordinator;
+        if (co) {
+          var vol = d.light === false ? 0 : (typeof d.bright === 'number' ? d.bright : co.config.userBrightness);
+          co.setUserBrightness(d.light === false ? 0 : vol);
+          co.setUserVolume(d.sound === false ? 0 : (typeof d.vol === 'number' ? d.vol : co.config.userVolume));
+          co.userAromaEnabled = !!d.aroma;
+          if (ctx.audio) ctx.audio.playing = !!(d.sound && d.playing);
+          /* 同步左侧读数，避免滑块显示与实际执行器不一致 */
+          var bs = document.getElementById('ledBrightness'), vs = document.getElementById('audioVolSlider');
+          var bv = document.getElementById('ledBrightnessValue'), vv = document.getElementById('audioVolValue');
+          if (bs) bs.value = d.light === false ? 0 : vol;
+          if (bv) bv.textContent = (d.light === false ? 0 : vol) + '%';
+          if (vs) vs.value = d.sound === false ? 0 : (typeof d.vol === 'number' ? d.vol : co.config.userVolume);
+          if (vv) vv.textContent = (d.sound === false ? 0 : (typeof d.vol === 'number' ? d.vol : co.config.userVolume)) + '%';
+          var aromaBtn = document.getElementById('btnAroma');
+          if (aromaBtn) aromaBtn.textContent = d.aroma ? '香氛：开' : '香氛：关';
+          log('info', 'APP', '手机 App → 设备：' + (d.scene || '场景') + ' · 灯环 ' + (d.light === false ? 'OFF' : vol + '%') + ' · 香氛 ' + (d.aroma ? 'ON' : 'OFF') + ' · 声音 ' + (d.sound ? (d.vol != null ? d.vol + '%' : 'ON') : 'OFF'));
+        }
+      }
     });
     watchState(function (state) { send(STATE_CMD[state]); });
     return { send: send, isConnected: function () { return connected; } };

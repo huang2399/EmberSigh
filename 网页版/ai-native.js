@@ -471,6 +471,32 @@
       set('pmMyScene', s.name);
       var pref = getPreference();
       set('pmMyPref', (pref.sound || pref.aroma) ? '已记录' : '暂无');
+
+      // ★ 手机界面每次变化都广播给香氛机（Hero 实时层 / 控制台 / 嗅觉实验室）
+      broadcastDevice();
+    }
+
+    // 把 App 设置翻译成设备指令：场景→状态、灯光→灯环亮度、香氛→雾化、声音→TFT
+    function broadcastDevice() {
+      var s = scenes[st.index];
+      var playing = st.sound && st.playing && st.vol > 0;
+      // 场景语义：森林雨声/轻柔海浪/山间溪流为安静助眠；静音为 QUIET；噪声由噪音事件单独驱动
+      var appState = 'calm';
+      var detail = {
+        scene: s.name, sceneEn: s.en, sound: !!st.sound, playing: !!playing,
+        light: !!st.light, bright: st.bright, aroma: !!st.aroma, vol: st.vol,
+        state: appState,
+        screen: {
+          mode: playing ? (st.aroma ? 'SLEEP' : 'SOUND') : (st.light ? 'REST' : 'IDLE'),
+          scene: s.name + ' ' + st.vol + '%',
+          aroma: st.aroma ? 'AROMA ON' : 'AROMA OFF',
+          bright: st.light ? ('BR ' + st.bright + '%') : 'BR OFF',
+          time: '21:34'   /* 与 App 状态栏时间一致，避免真机白天时间与「晚上好」冲突 */
+        }
+      };
+      try {
+        window.dispatchEvent(new CustomEvent('ember:phone-control', { detail: detail }));
+      } catch (e) {}
     }
 
     mock.querySelectorAll('.pm-tab').forEach(function (tab) {
