@@ -1578,23 +1578,68 @@ body{font-size:19px}
           <span class="hero-sheen" aria-hidden="true"></span>
         </div>
         <!-- 手机 App 概念界面（真实商业产品质感，非 AI 仪表盘） -->
-        <div class="phone-mock" aria-label="EmberSigh App 概念界面">
+        <div class="phone-mock" aria-label="EmberSigh App 概念界面（可点击操作）">
           <div class="pm-notch"></div>
           <div class="pm-status"><span>21:34</span><span>●●● ▮▮▮</span></div>
           <div class="pm-greeting">晚上好，<br><b>该休息了。</b></div>
-          <div class="pm-scene-card">
-            <div class="pm-scene-top"><span class="pm-scene-tag">● 正在播放</span><span>23:00 自动结束</span></div>
-            <div class="pm-scene-name">森林雨声</div>
-            <div class="pm-scene-desc">Forest Rain · 低音量 · 由你的偏好生成</div>
-            <div class="pm-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="pm-controls"><button aria-label="上一个">⏮</button><button class="pm-play" aria-label="暂停">❚❚</button><button aria-label="下一个">⏭</button></div>
+
+          <!-- 今晚：场景播放 + 三个模块（可点击开关） -->
+          <div class="pm-view" data-pmview="tonight">
+            <div class="pm-scene-card">
+              <div class="pm-scene-top"><span class="pm-scene-tag" id="pmSceneTag">● 正在播放</span><span>23:00 自动结束</span></div>
+              <div class="pm-scene-name" id="pmSceneName">森林雨声</div>
+              <div class="pm-scene-desc" id="pmSceneDesc">Forest Rain · 低音量 · 由你的偏好生成</div>
+              <div class="pm-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="pm-controls">
+                <button type="button" aria-label="上一个场景" data-pmstep="-1">⏮</button>
+                <button type="button" class="pm-play" aria-label="播放/暂停">❚❚</button>
+                <button type="button" aria-label="下一个场景" data-pmstep="1">⏭</button>
+              </div>
+            </div>
+            <div class="pm-modules">
+              <div class="pm-mod" data-mod="sound" role="button" tabindex="0"><span class="pm-ico">♪</span><div><b>声音</b><small>森林雨声 · 25%</small></div><span class="pm-state on">ON</span></div>
+              <div class="pm-mod" data-mod="light" role="button" tabindex="0"><span class="pm-ico">☼</span><div><b>灯光</b><small>暖色 · 低亮度 18%</small></div><span class="pm-state on">ON</span></div>
+              <div class="pm-mod" data-mod="aroma" role="button" tabindex="0"><span class="pm-ico">❋</span><div><b>香氛</b><small>已为你保持安静</small></div><span class="pm-state off">OFF</span></div>
+            </div>
           </div>
-          <div class="pm-modules">
-            <div class="pm-mod"><span class="pm-ico">♪</span><div><b>声音</b><small>森林雨声 · 25%</small></div><span class="pm-state on">ON</span></div>
-            <div class="pm-mod"><span class="pm-ico">☼</span><div><b>灯光</b><small>暖色 · 低亮度 18%</small></div><span class="pm-state on">ON</span></div>
-            <div class="pm-mod"><span class="pm-ico">❋</span><div><b>香氛</b><small>已为你保持安静</small></div><span class="pm-state off">OFF</span></div>
+
+          <!-- 场景：点选即切换今晚播放 -->
+          <div class="pm-view" data-pmview="scenes" hidden>
+            <div class="pm-view-title">选择场景</div>
+            <div class="pm-scene-list">
+              <button type="button" class="pm-scene-btn on" data-scene="森林雨声">森林雨声<small>Forest Rain</small></button>
+              <button type="button" class="pm-scene-btn" data-scene="轻柔海浪">轻柔海浪<small>Ocean Wave</small></button>
+              <button type="button" class="pm-scene-btn" data-scene="山间溪流">山间溪流<small>Mountain Stream</small></button>
+              <button type="button" class="pm-scene-btn" data-scene="静音">静音<small>Silence</small></button>
+            </div>
           </div>
-          <div class="pm-tabbar"><span class="on">今晚</span><span>场景</span><span>偏好</span><span>我的</span></div>
+
+          <!-- 偏好：滑杆 + 开关，实时反馈到今晚 -->
+          <div class="pm-view" data-pmview="prefs" hidden>
+            <div class="pm-view-title">偏好设置</div>
+            <div class="pm-pref-row"><span>音量</span><input type="range" class="pm-range" id="pmVol" min="0" max="100" step="5" value="25"><b id="pmVolVal">25%</b></div>
+            <div class="pm-pref-row"><span>亮度</span><input type="range" class="pm-range" id="pmBright" min="0" max="100" step="5" value="18"><b id="pmBrightVal">18%</b></div>
+            <div class="pm-modules">
+              <div class="pm-mod" data-mod="sound" role="button" tabindex="0"><span class="pm-ico">♪</span><div><b>声音</b><small>森林雨声 · 25%</small></div><span class="pm-state on">ON</span></div>
+              <div class="pm-mod" data-mod="light" role="button" tabindex="0"><span class="pm-ico">☼</span><div><b>灯光</b><small>暖色 · 低亮度 18%</small></div><span class="pm-state on">ON</span></div>
+              <div class="pm-mod" data-mod="aroma" role="button" tabindex="0"><span class="pm-ico">❋</span><div><b>香氛</b><small>已为你保持安静</small></div><span class="pm-state off">OFF</span></div>
+            </div>
+          </div>
+
+          <!-- 我的：读取本机偏好记忆 -->
+          <div class="pm-view" data-pmview="mine" hidden>
+            <div class="pm-view-title">我的夜晚</div>
+            <div class="pm-profile"><div class="pp-avatar">ES</div><div><div class="pp-name">演示用户</div><div class="pp-sub">偏好保存在本机</div></div></div>
+            <div class="pm-stat"><span>今晚场景</span><b id="pmMyScene">森林雨声</b></div>
+            <div class="pm-stat"><span>偏好记忆</span><b id="pmMyPref">已记录</b></div>
+          </div>
+
+          <div class="pm-tabbar">
+            <button type="button" class="pm-tab on" data-pmtab="tonight">今晚</button>
+            <button type="button" class="pm-tab" data-pmtab="scenes">场景</button>
+            <button type="button" class="pm-tab" data-pmtab="prefs">偏好</button>
+            <button type="button" class="pm-tab" data-pmtab="mine">我的</button>
+          </div>
         </div>
         <div class="device-cap">
           <div class="n">EmberSigh One · 概念样机</div>
@@ -2508,7 +2553,7 @@ body{font-size:19px}
               <input type="text" id="labAiInput" placeholder="例如：像雨后的森林，安静助眠，不要柑橘">
               <button type="button" id="labAiBtn">生成配方</button>
             </div>
-            <div class="ai-disclaimer" style="margin-top:12px;"><span class="di-ico">ⓘ</span><span><b>当前：</b>单通道雾化硬件验证中。<b>多通道按偏好组合</b>为未来设想，下方为概念预览。</span></div>
+            <div class="ai-disclaimer" style="margin-top:12px;"><span class="di-ico">ⓘ</span><span><b>当前：</b>单通道雾化硬件验证中。<b>多通道按偏好组合</b>为未来设想。点击生成后，配方会<b>同步到上方嗅觉实验室</b>：瓶身颜色、比例与情绪预测一起变化（概念演示，不下发硬件）。</span></div>
             <div class="ai-feedback">
               <span class="fb-label">这次推荐如何？</span>
               <button class="ai-fb-btn" data-fb="great" type="button" aria-label="喜欢">☺</button>
@@ -3994,7 +4039,7 @@ function emitAroma(){
   var pC = total > 0 ? mix.citrus/total*100 : 0;
   var pL = total > 0 ? mix.lavender/total*100 : 0;
   var pct = Math.round(Math.max(pP, pC, pL));
-  var name = blendNameFor(pP, pC, pL, total);
+  var name = customBlendName || blendNameFor(pP, pC, pL, total);
   try{
     window.dispatchEvent(new CustomEvent('ember:aroma', {
       detail:{ name: name, zh: name.split(' · ')[0], pct: pct }
@@ -4039,7 +4084,7 @@ function labRender(){
   $('swatch').style.background = fill;
   $('swatchHex').textContent = (cutMix > 0 ? '#A8A29B' : hex(c)) + ' · ' + Math.round(total) + ' ml';
 
-  var name = blendNameFor(pP, pC, pL, total);
+  var name = customBlendName || blendNameFor(pP, pC, pL, total);
   var sub = '松木 '+Math.round(pP)+'% ｜ 柑橘 '+Math.round(pC)+'% ｜ 薰衣草 '+Math.round(pL)+'%';
   $('blendName').textContent = labAlert ? '紧急退让 · Fallback' : name;
   $('blendSub').textContent = labAlert ? '香氛通道已切断 · 3 秒后恢复' : sub;
@@ -4101,6 +4146,7 @@ function droplet(key, silent){
     if(add <= 0){ toast('主瓶已满 · 可切换预设或拖动时间轴','✦'); return; }
     mix[key] += add;
     mix = normalize(mix);
+    customBlendName = '';
     labGoTo(mix, 720);
     document.querySelectorAll('.preset').forEach(function(p){ p.classList.remove('on'); });
     emitAroma();
@@ -4134,6 +4180,7 @@ document.querySelectorAll('.preset').forEach(function(btn){
     if(labAlert) return;
     var p = PRESETS[btn.dataset.p];
     mix = { pine:p.pine, citrus:p.citrus, lavender:p.lavender };
+    customBlendName = '';
     labGoTo(mix, 1000);
     document.querySelectorAll('.preset').forEach(function(b){ b.classList.toggle('on', b===btn); });
     emitAroma();
@@ -4179,6 +4226,7 @@ slider.addEventListener('input', function(){
   $('tlPhase').textContent = rec.label;
   if(labAlert) return;
   mix = { pine:rec.r.pine, citrus:rec.r.citrus, lavender:rec.r.lavender };
+  customBlendName = '';
   labGoTo(mix, 420);
   document.querySelectorAll('.preset').forEach(function(p){ p.classList.remove('on'); });
   emitAroma();
@@ -4187,6 +4235,7 @@ slider.addEventListener('input', function(){
 /* 噪音干扰（本地模拟按钮 + 控制台跨页面联动，共用同一套紧急停香动画） */
 var savedMix = null;
 var cutMix = 0;                                      /* 0=正常颜色 · 1=完全灰白停香 */
+var customBlendName = '';                            /* AI 香氛构思生成的配方名（下方生成 → 上方联动） */
 
 function labAlertOn(){
   if(labAlert) return;
@@ -4280,6 +4329,7 @@ function syncLabClock(){
   $('tlPhase').textContent = rec.label;
   if(!labAlert){
     mix = { pine:rec.r.pine, citrus:rec.r.citrus, lavender:rec.r.lavender };
+    customBlendName = '';
     labGoTo(mix, 800);
   }
   document.querySelectorAll('.preset').forEach(function(p){ p.classList.remove('on'); });
@@ -4289,6 +4339,23 @@ function syncLabClock(){
 /* 切换到实验室 Tab 时重新对齐真实时间（跨 Tab 联动不丢失） */
 window.addEventListener('hashchange', function(){
   if(location.hash === '#lab') syncLabClock();
+});
+
+/* AI 香氛构思（下方）→ 嗅觉实验室（上方）实时联动：
+   收到配方后真实改写 mix，瓶身颜色 / 比例条 / 情绪预测 / 控制台联动全部随之更新 */
+window.addEventListener('ember:lab-recipe', function(e){
+  var d = e.detail || {}, r = d.ratio || {};
+  var p = Number(r.pine)||0, c = Number(r.citrus)||0, l = Number(r.lavender)||0;
+  var sum = p + c + l;
+  if(sum <= 0) return;
+  customBlendName = d.name || '';
+  var scale = Math.min(CAP, 78) / sum;
+  mix = normalize({ pine:p*scale, citrus:c*scale, lavender:l*scale });
+  labGoTo(mix, 900);
+  document.querySelectorAll('.preset').forEach(function(b){ b.classList.remove('on'); });
+  emitAroma();
+  var dash = document.querySelector('.dash');
+  if(dash){ dash.classList.remove('recipe-sync'); void dash.offsetWidth; dash.classList.add('recipe-sync'); }
 });
 
 /* 初始化：时间轴对齐电脑真实时间（如 23:00 自动停在薰衣草高比例位） */

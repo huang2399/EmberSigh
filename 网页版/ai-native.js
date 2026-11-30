@@ -370,15 +370,23 @@
         '<i style="width:' + pine + '%;background:#7d9471"></i>' +
         '<i style="width:' + lav + '%;background:#9d8ec7"></i>' +
         '<i style="width:' + cit + '%;background:#e2a24b"></i>';
-      set('labAiName', /雨|森林|松/.test(t) ? '雨后松林' : (/柑橘|橙/.test(t) ? '晨光柑橘' : '宁静薰衣草'));
+      var recipeName = /雨|森林|松/.test(t) ? '雨后松林' : (/柑橘|橙/.test(t) ? '晨光柑橘' : '宁静薰衣草');
+      var soundName = /雨|森林/.test(t) ? '森林雨声' : (/溪流|小溪/.test(t) ? '山间溪流' : '轻柔海浪');
+      set('labAiName', recipeName);
       set('labComboTxt', '松木 ' + pine + '% · 薰衣草 ' + lav + '% · 柑橘 ' + cit + '%');
-      set('labPvSound', /雨|森林/.test(t) ? '森林雨声' : '轻柔海浪');
+      set('labPvSound', soundName);
       set('labPvAroma', pine >= lav ? '松木为主' : '薰衣草为主');
       set('labPvLight', '暖色低亮');
       var empty = $('labAiEmpty'), out = $('labAiOutput');
       if (empty) empty.style.display = 'none';
       if (out) out.style.display = 'block';
-      window.toast && window.toast('概念配方已生成（本地模拟）', '✦');
+      /* 关键联动：把本次配方广播给上方嗅觉实验室，由实验室真实改写瓶身/比例/预测 */
+      try {
+        window.dispatchEvent(new CustomEvent('ember:lab-recipe', {
+          detail: { name: recipeName, ratio: { pine: pine, citrus: cit, lavender: lav }, sound: soundName, light: '暖色低亮' }
+        }));
+      } catch (e) {}
+      window.toast && window.toast('配方已生成，并同步到上方嗅觉实验室', '✦');
     });
 
     // 反馈按钮
@@ -394,6 +402,127 @@
     });
   }
   function set(id, v) { var e = $(id); if (e) e.textContent = v; }
+
+  /* ─────────────────────────────────────────────────────────
+     8b. Hero 手机 mockup：仿小程序可交互（Tab / 开关 / 滑杆 / 场景）
+     ───────────────────────────────────────────────────────── */
+  function initPhoneMock() {
+    var mock = document.querySelector('.phone-mock');
+    if (!mock) return;
+    var scenes = [
+      { name: '森林雨声', en: 'Forest Rain', vol: 25 },
+      { name: '轻柔海浪', en: 'Ocean Wave', vol: 30 },
+      { name: '山间溪流', en: 'Mountain Stream', vol: 22 },
+      { name: '静音', en: 'Silence', vol: 0 }
+    ];
+    var st = { index: 0, sound: true, light: true, aroma: false, vol: 25, bright: 18, playing: true };
+
+    function render() {
+      var tab = mock.querySelector('.pm-tab.on');
+      var view = tab ? tab.dataset.pmtab : 'tonight';
+      mock.querySelectorAll('[data-pmview]').forEach(function (v) { v.hidden = v.dataset.pmview !== view; });
+      mock.querySelectorAll('.pm-tab').forEach(function (t) { t.classList.toggle('on', t.dataset.pmtab === view); });
+
+      var s = scenes[st.index];
+      var active = st.sound && st.playing && st.vol > 0;
+      set('pmSceneName', s.name);
+      set('pmSceneTag', active ? '● 正在播放' : '○ 已暂停');
+      set('pmSceneDesc', s.en + ' · ' + (st.vol <= 20 ? '低音量' : '中音量') + ' · 由你的偏好生成');
+      var play = mock.querySelector('.pm-play');
+      if (play) play.textContent = active ? '❚❚' : '▶';
+      var wave = mock.querySelector('.pm-wave');
+      if (wave) wave.classList.toggle('playing', active);
+
+      mock.querySelectorAll('[data-mod]').forEach(function (row) {
+        var key = row.dataset.mod, on = !!st[key];
+        row.classList.toggle('off', !on);
+        var badge = row.querySelector('.pm-state');
+        if (badge) {
+          badge.textContent = on ? 'ON' : 'OFF';
+          badge.classList.toggle('on', on); badge.classList.toggle('off', !on);
+        }
+        var small = row.querySelector('small');
+        if (small) {
+          if (key === 'sound') small.textContent = on ? s.name + ' · ' + st.vol + '%' : '已静音 · 保持安静';
+          if (key === 'light') small.textContent = on ? '暖色 · 低亮度 ' + st.bright + '%' : '灯光已关闭';
+          if (key === 'aroma') small.textContent = on ? '松木 · 淡香' : '已为你保持安静';
+        }
+      });
+      var pv = $('pmVol'); if (pv) pv.value = st.vol;
+      var pb = $('pmBright'); if (pb) pb.value = st.bright;
+      set('pmVolVal', st.vol + '%'); set('pmBrightVal', st.bright + '%');
+      mock.querySelectorAll('[data-scene]').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.scene === s.name);
+      });
+      set('pmMyScene', s.name);
+      var pref = getPreference();
+      set('pmMyPref', (pref.sound || pref.aroma) ? '已记录' : '暂无');
+    }
+
+    mock.querySelectorAll('.pm-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        mock.querySelectorAll('.pm-tab').forEach(function (t) { t.classList.toggle('on', t === tab); });
+        render();
+      });
+    });
+    mock.querySelectorAll('[data-mod]').forEach(function (row) {
+      function toggle() {
+        var key = row.dataset.mod;
+        st[key] = !st[key];
+        if (key === 'sound' && !st.sound) st.playing = false;
+        render();
+        window.toast && window.toast(({ sound: '声音', light: '灯光', aroma: '香氛' }[key]) + (st[key] ? '已开启' : '已关闭'), '✓');
+      }
+      row.addEventListener('click', toggle);
+      row.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+    });
+    mock.querySelectorAll('[data-pmstep]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var d = parseInt(b.dataset.pmstep, 10) || 1;
+        st.index = (st.index + d + scenes.length) % scenes.length;
+        st.vol = scenes[st.index].vol;
+        st.sound = true; st.playing = st.vol > 0;
+        render();
+        window.toast && window.toast('已切换 · ' + scenes[st.index].name, '♪');
+      });
+    });
+    var play = mock.querySelector('.pm-play');
+    if (play) play.addEventListener('click', function () {
+      st.playing = !st.playing; st.sound = st.playing; render();
+      window.toast && window.toast(st.playing ? '已继续播放' : '已暂停', '♪');
+    });
+    mock.querySelectorAll('[data-scene]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = scenes.findIndex(function (s) { return s.name === b.dataset.scene; });
+        if (i < 0) return;
+        st.index = i; st.vol = scenes[i].vol; st.sound = scenes[i].vol > 0; st.playing = st.sound;
+        render();
+        window.toast && window.toast('场景已切换 · ' + b.dataset.scene, '✧');
+      });
+    });
+    var pv = $('pmVol'), pb = $('pmBright');
+    if (pv) pv.addEventListener('input', function () {
+      st.vol = parseInt(pv.value, 10) || 0;
+      if (st.vol === 0) { st.playing = false; st.sound = false; }
+      else if (!st.sound) { st.sound = true; st.playing = true; }
+      render();
+    });
+    if (pb) pb.addEventListener('input', function () { st.bright = parseInt(pb.value, 10) || 0; render(); });
+
+    // AI 香氛构思生成后，手机端同步亮起香氛并切换声音场景
+    window.addEventListener('ember:lab-recipe', function (e) {
+      var d = e.detail || {};
+      if (d.sound) {
+        var i = scenes.findIndex(function (s) { return d.sound.indexOf(s.name) === 0; });
+        if (i >= 0) { st.index = i; st.vol = scenes[i].vol; st.sound = scenes[i].vol > 0; st.playing = st.sound; }
+      }
+      st.aroma = true;
+      render();
+    });
+    render();
+  }
 
   /* ─────────────────────────────────────────────────────────
      9. 图片加载兜底：立即加载 + 失败自动重试一次
@@ -425,6 +554,7 @@
     initConsole();
     initRuntimeBridge();
     initLab();
+    initPhoneMock();
     syncConsoleMemory();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

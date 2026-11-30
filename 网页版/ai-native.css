@@ -298,3 +298,96 @@
   .ai-status-row{grid-template-columns:1fr;gap:8px;}
   .ai-status-actions .ai-gen-btn{margin-left:0;}
 }
+
+/* ───────────────────────────────────────────────────────────────
+   Hero 排版修复：产品图 / 手机 / 说明三段各自占位，互不遮挡
+   （本文件在内联 style 之后加载，放在末尾确保覆盖生效）
+   ─────────────────────────────────────────────────────────────── */
+@media(min-width:961px){
+  .hero-visual{
+    display:grid;grid-template-columns:minmax(0,1fr) min(238px,40%);
+    grid-template-rows:auto auto;column-gap:10px;row-gap:26px;
+    align-items:center;justify-items:center;min-height:0;padding-bottom:0;
+  }
+  .hero-stage{grid-column:1;grid-row:1;width:100%;max-width:400px;align-self:center;}
+  .phone-mock{grid-column:2;grid-row:1;position:relative;right:auto;bottom:auto;
+    width:100%;margin:0;align-self:end;z-index:5;}
+  .device-cap{grid-column:1/-1;grid-row:2;position:relative;z-index:6;
+    max-width:min(100%,520px);margin:0 auto;text-align:center;}
+  .float-card{z-index:6;}
+  .fc1{top:4%;left:-6px;}
+  .fc2{bottom:6%;right:-6px;}
+}
+@media(min-width:961px) and (max-width:1080px){
+  .hero-visual{grid-template-columns:minmax(0,1fr) min(210px,40%);}
+}
+@media(max-width:960px){
+  .hero-visual{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    gap:14px;min-height:0;}
+  .hero-stage{width:min(400px,86vw);align-self:auto;flex:none;}
+  .phone-mock{position:relative;right:auto;bottom:auto;width:min(230px,72vw);
+    margin:0 auto;flex:none;z-index:5;}
+  .device-cap{position:relative;z-index:6;margin:0 auto;text-align:center;}
+  .float-card{display:none;}
+}
+@media(max-width:640px){
+  .hero-stage{width:min(320px,86vw);}
+  .phone-mock{width:min(230px,72vw);}
+}
+
+/* ───────────────────────────────────────────────────────────────
+   手机 mockup：仿小程序交互（Tab 切换 / 开关 / 滑杆 / 场景点选）
+   ─────────────────────────────────────────────────────────────── */
+.pm-view[hidden]{display:none!important;}
+.pm-view-title{font-family:var(--serif);font-size:11px;letter-spacing:.18em;color:var(--ink-faint);
+  margin:10px 14px 2px;}
+.pm-tabbar .pm-tab{border:0;background:none;color:var(--ink-faint);font:inherit;cursor:pointer;
+  padding:2px 3px;border-radius:6px;transition:color .18s,background .18s;}
+.pm-tabbar .pm-tab:hover{color:var(--ink);background:rgba(176,141,87,.08);}
+.pm-tabbar .pm-tab.on{color:var(--gold-d);font-weight:600;}
+.pm-mod[data-mod]{cursor:pointer;user-select:none;transition:background .2s,transform .16s,opacity .2s;}
+.pm-mod[data-mod]:hover{background:#fff;}
+.pm-mod[data-mod]:active{transform:scale(.98);}
+.pm-mod[data-mod].off{opacity:.66;}
+.pm-mod[data-mod]:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.pm-wave i{transform-origin:bottom center;}
+.pm-wave.playing i{animation:pm-wave 1.05s ease-in-out infinite alternate;}
+.pm-wave.playing i:nth-child(2){animation-delay:.09s;}
+.pm-wave.playing i:nth-child(3){animation-delay:.18s;}
+.pm-wave.playing i:nth-child(4){animation-delay:.06s;}
+.pm-wave.playing i:nth-child(5){animation-delay:.22s;}
+.pm-wave.playing i:nth-child(6){animation-delay:.13s;}
+.pm-wave.playing i:nth-child(7){animation-delay:.26s;}
+.pm-wave.playing i:nth-child(8){animation-delay:.17s;}
+.pm-wave.playing i:nth-child(9){animation-delay:.04s;}
+@keyframes pm-wave{from{transform:scaleY(.48);opacity:.6;}to{transform:scaleY(1.1);opacity:1;}}
+.pm-scene-list{display:flex;flex-direction:column;gap:6px;margin:10px 14px 0;}
+.pm-scene-btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+  border:1px solid rgba(80,64,46,.12);border-radius:10px;background:rgba(255,255,255,.62);
+  padding:7px 11px;cursor:pointer;text-align:left;
+  font-family:var(--serif);font-size:11px;color:var(--ink);transition:all .18s;}
+.pm-scene-btn small{font-family:var(--mono);font-size:7.5px;color:var(--ink-faint);letter-spacing:.08em;}
+.pm-scene-btn:hover{border-color:rgba(176,141,87,.5);background:#fff;}
+.pm-scene-btn.on{border-color:rgba(125,148,113,.65);background:rgba(125,148,113,.13);}
+.pm-pref-row{display:flex;align-items:center;gap:8px;margin:12px 14px 0;
+  font-family:var(--serif);font-size:10.5px;color:var(--ink-soft);}
+.pm-pref-row span{width:26px;flex:none;}
+.pm-pref-row b{width:32px;text-align:right;font-family:var(--mono);font-size:9px;color:var(--gold-d);}
+.pm-range{flex:1;min-width:0;height:4px;accent-color:#7d9471;cursor:pointer;}
+.pm-profile{display:flex;align-items:center;gap:10px;margin:12px 14px 10px;padding:10px 11px;
+  border-radius:11px;background:rgba(255,255,255,.62);}
+.pp-avatar{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(140deg,#8fa383,#5c7458);color:#fff;font-family:var(--display);font-size:11px;}
+.pp-name{font-family:var(--serif);font-size:11px;color:var(--ink);}
+.pp-sub{font-family:var(--mono);font-size:7.5px;color:var(--ink-faint);margin-top:2px;}
+.pm-stat{display:flex;justify-content:space-between;align-items:center;margin:0 14px;padding:8px 2px;
+  border-bottom:1px solid rgba(80,64,46,.08);font-family:var(--serif);font-size:10px;color:var(--ink-soft);}
+.pm-stat b{font-size:10.5px;color:var(--ink);font-weight:600;}
+
+/* AI 配方生成 → 上方实验室同步的高亮反馈 */
+.dash.recipe-sync{animation:recipe-sync-glow 1.7s ease-out;}
+@keyframes recipe-sync-glow{
+  0%{box-shadow:0 0 0 0 rgba(168,140,93,.42);}
+  45%{box-shadow:0 0 0 9px rgba(168,140,93,.14);}
+  100%{box-shadow:0 0 0 0 rgba(168,140,93,0);}
+}
