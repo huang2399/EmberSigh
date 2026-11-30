@@ -299,6 +299,35 @@
   .ai-status-actions .ai-gen-btn{margin-left:0;}
 }
 
+/* ── AI 能力路线图：3 列对比矩阵（移动端折叠为上下排列） ── */
+.cap-matrix{margin-top:4px;}
+.cap-head,.cap-row{display:grid;grid-template-columns:124px minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;}
+.cap-head{padding:0 0 12px;border-bottom:1px solid rgba(120,110,92,.22);}
+.cap-head span{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--ink-faint);}
+.cap-head span:nth-child(2){color:#6f7f63;}
+.cap-head span:nth-child(3){color:#a8874f;}
+.cap-row{padding:18px 0;border-bottom:1px solid rgba(120,110,92,.14);}
+.cap-row:last-of-type{border-bottom:none;padding-bottom:4px;}
+.cap-dim{font-family:var(--serif);font-size:14px;font-weight:600;color:var(--ink);line-height:1.55;}
+.cap-cell b{display:block;font-family:var(--serif);font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:6px;line-height:1.5;}
+.cap-cell small{display:block;font-family:var(--serif);font-size:12.5px;line-height:1.8;color:var(--ink-soft);}
+.cap-cell em{display:none;font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+  color:var(--ink-faint);margin-bottom:5px;}
+.cap-next b{color:#a8874f;}
+.cap-cell code{font-family:var(--mono);font-size:11px;background:rgba(120,110,92,.1);
+  padding:1px 5px;border-radius:4px;}
+@media(max-width:760px){
+  .cap-head{display:none;}
+  .cap-row{grid-template-columns:1fr;gap:10px;padding:16px 0;}
+  .cap-dim{font-size:15px;}
+  .cap-cell em{display:block;}
+  .cap-cell{padding-left:12px;border-left:2px solid rgba(120,110,92,.2);}
+  .cap-cell.cap-next{border-left-color:rgba(168,140,93,.55);}
+}
+/* 生成结果下方的极小免责提示 */
+.ai-result-note{margin-top:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.02em;
+  line-height:1.7;color:var(--ink-faint);text-align:right;}
+
 /* ───────────────────────────────────────────────────────────────
    Hero 排版修复：产品图 / 手机 / 说明三段各自占位，互不遮挡
    （本文件在内联 style 之后加载，放在末尾确保覆盖生效）
