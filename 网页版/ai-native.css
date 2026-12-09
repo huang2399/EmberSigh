@@ -102,6 +102,39 @@
 .ai-gen-btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px -12px rgba(51,72,58,.95);}
 .ai-gen-btn:disabled{opacity:.55;cursor:wait;transform:none;}
 .ai-gen-btn .spark{font-size:14px;}
+/* 生成中：流沙微粒 + 呼吸光晕（Wizard-of-Oz 预演质感） */
+.ai-gen-btn{position:relative;overflow:hidden;isolation:isolate;}
+.ai-gen-btn::before,.ai-gen-btn::after{content:"";position:absolute;inset:-70% -25%;z-index:-1;
+  pointer-events:none;opacity:0;transition:opacity .35s;}
+/* 流沙：两团缓慢横移的暖金/苔绿微光 */
+.ai-gen-btn::before{
+  background:
+    radial-gradient(ellipse 42% 60% at 28% 50%,rgba(233,214,166,.62),transparent 62%),
+    radial-gradient(ellipse 42% 60% at 72% 50%,rgba(176,205,158,.55),transparent 62%);
+  background-size:200% 100%;
+}
+/* 沙粒：细密颗粒随时间漂移 */
+.ai-gen-btn::after{
+  background-image:radial-gradient(rgba(255,255,255,.75) .55px,transparent .7px);
+  background-size:7px 7px;
+}
+.ai-gen-btn[aria-busy="true"]{opacity:1!important;animation:ai-gen-breathe 1.75s ease-in-out infinite;}
+.ai-gen-btn[aria-busy="true"]::before{opacity:1;animation:ai-gen-quicksand 2.1s linear infinite;}
+.ai-gen-btn[aria-busy="true"]::after{opacity:.32;animation:ai-gen-sanddrift 2.8s linear infinite;}
+.ai-gen-btn[aria-busy="true"] .spark{display:inline-block;animation:ai-gen-spark 1.2s ease-in-out infinite;}
+@keyframes ai-gen-breathe{
+  0%,100%{transform:scale(1);box-shadow:0 10px 24px -12px rgba(51,72,58,.9),0 0 0 0 rgba(176,141,87,0)}
+  50%{transform:scale(1.028);box-shadow:0 13px 30px -10px rgba(96,124,84,.95),0 0 0 5px rgba(176,141,87,.13)}
+}
+@keyframes ai-gen-quicksand{from{background-position:0 0,100% 0}to{background-position:200% 0,-100% 0}}
+@keyframes ai-gen-sanddrift{from{background-position:0 0}to{background-position:14px 7px}}
+@keyframes ai-gen-spark{0%,100%{transform:rotate(0) scale(1);opacity:.8}50%{transform:rotate(180deg) scale(1.25);opacity:1}}
+/* 输入卡在生成中泛起一层极淡的呼吸光 */
+.ai-prompt.is-generating{position:relative;overflow:hidden;}
+.ai-prompt.is-generating::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(ellipse 70% 45% at 50% 100%,rgba(176,141,87,.10),transparent 70%);
+  animation:ai-prompt-breathe 1.75s ease-in-out infinite;}
+@keyframes ai-prompt-breathe{0%,100%{opacity:.35}50%{opacity:1}}
 
 .ai-steps{margin-top:18px;display:flex;flex-direction:column;gap:9px;}
 .ai-step{display:flex;align-items:flex-start;gap:12px;opacity:0;transform:translateY(6px);

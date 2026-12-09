@@ -523,6 +523,10 @@ footer{position:relative;z-index:2;margin-top:50px;
 .term-body::-webkit-scrollbar-thumb{background:rgba(140,116,82,.25);border-radius:9px;}
 .line{display:flex;gap:9px;padding:1.5px 0;animation:lineIn .4s cubic-bezier(.22,1,.36,1);}
 @keyframes lineIn{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:none;}}
+/* 串口打印中的行尾光标：真实硬件终端的接收感 */
+.line.printing .msg::after{content:"▍";margin-left:2px;color:#79d69a;
+  animation:log-caret .7s steps(1) infinite;}
+@keyframes log-caret{0%,49%{opacity:1}50%,100%{opacity:0}}
 .line .t{color:#bda98f;flex:none;}
 .line .tag{flex:none;min-width:52px;}
 .line .msg{color:var(--ink-soft);overflow-wrap:anywhere;min-width:0;}
@@ -3455,16 +3459,59 @@ var scr = $('screen'), scrMain = $('scrMain'), scrSub = $('scrSub'),
     scrFoot = $('scrFoot'), cdRing = $('cdRing'), termBody = $('termBody');
 if(!scr) return;   /* 视图存在性保护 */
 
-/* 日志 */
-function log(type, tag, msg){
-  var line = document.createElement('div');
-  line.className = 'line lg-' + type;
+/* 日志：串口风格打印队列 —— 逐字输出 + 自适应节奏，模拟硬件帧到达感 */
+var logQueue = [], logPumping = false;
+function logStamp(){
   var d = new Date(), p = function(n){ return String(n).padStart(2,'0'); };
-  var t = p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
-  line.innerHTML = '<span class="t">'+t+'</span><span class="tag">['+tag+']</span><span class="msg">'+msg+'</span>';
+  return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+function logDecode(s){
+  var d = document.createElement('div');
+  d.innerHTML = s;
+  return d.textContent;
+}
+function pumpLog(){
+  if(!logQueue.length){ logPumping = false; return; }
+  logPumping = true;
+  var item = logQueue.shift();
+  var line = document.createElement('div');
+  line.className = 'line lg-' + item.type;
+  line.innerHTML = '<span class="t">'+item.t+'</span><span class="tag">['+item.tag+']</span><span class="msg"></span>';
   termBody.appendChild(line);
   if(termBody.children.length > 90) termBody.removeChild(termBody.firstChild);
   termBody.scrollTop = termBody.scrollHeight;
+  var msgEl = line.querySelector('.msg'), chars = item.msg.split('');
+  /* 紧急日志整行瞬时出现，保留视觉冲击；其余按串口节奏逐字打印 */
+  if(item.type === 'emg' || !chars.length){
+    msgEl.textContent = item.msg;
+    window.setTimeout(pumpLog, 90);
+    return;
+  }
+  line.classList.add('printing');
+  /* 队列拥塞时自动加速，避免真数据 500ms 一帧造成堆积 */
+  var busy = logQueue.length;
+  var per = busy > 6 ? 4 : (busy > 2 ? 9 : 16);
+  var step = busy > 6 ? 3 : 1;
+  var i = 0;
+  (function typeIt(){
+    if(i >= chars.length){
+      line.classList.remove('printing');
+      window.setTimeout(pumpLog, 34 + Math.random()*46);
+      return;
+    }
+    var n = Math.min(step, chars.length - i);
+    msgEl.textContent += chars.slice(i, i + n).join('');
+    i += n;
+    termBody.scrollTop = termBody.scrollHeight;
+    window.setTimeout(typeIt, per);
+  })();
+}
+function log(type, tag, msg){
+  var text = logDecode(msg === undefined || msg === null ? '' : String(msg));
+  logQueue.push({ type:type, tag:tag, msg:text, t:logStamp() });
+  /* 极端堆积时丢弃最旧的条目，保证最新硬件状态优先呈现 */
+  if(logQueue.length > 40) logQueue.splice(0, logQueue.length - 40);
+  if(!logPumping) pumpLog();
 }
 
 /* 屏幕状态渲染（联动手机呼吸轮廓） */

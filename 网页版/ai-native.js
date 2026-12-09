@@ -145,6 +145,10 @@
       var text = prompt.value.trim();
       if (!text) { window.toast && window.toast('请先描述你想要的睡前环境', '✎'); return; }
       genBtn.disabled = true;
+      // 流沙 + 呼吸微动效：按钮与输入卡进入"生成中"状态
+      genBtn.setAttribute('aria-busy', 'true');
+      var promptCard = prompt.closest ? prompt.closest('.ai-prompt') : null;
+      if (promptCard) promptCard.classList.add('is-generating');
       var steps = document.querySelectorAll('#aiSteps .ai-step');
       steps.forEach(function (s) { s.classList.remove('show'); });
       var i = 0;
@@ -160,6 +164,8 @@
           clearInterval(timer); steps.forEach(function (s) { s.classList.add('show'); });
           renderScene(scene);
           genBtn.disabled = false;
+          genBtn.removeAttribute('aria-busy');
+          if (promptCard) promptCard.classList.remove('is-generating');
           window.toast && window.toast('概念场景已生成（本地模拟）', '✦');
           setTimeout(revealResult, 120);
         });
