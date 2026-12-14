@@ -1029,30 +1029,17 @@ table.pins td.gpio{font-family:var(--mono);font-size:9.5px;}
 .hero-live{position:absolute;inset:0;z-index:4;pointer-events:none;container-type:size;
   opacity:0;transition:opacity .4s;}
 .hero-live.on{opacity:1;}
-/* 屏幕：贴合产品图自带的玻璃屏幕，只替换显示内容。
-   去掉亮描边与外投影（贴上去的最大破绽），保留玻璃斜反光与内嵌暗角，让文字像从屏幕里发光。 */
+/* 屏幕：产品图已换成「空玻璃屏幕」底图（hero-product-clean.png），
+   这里不再画任何矩形/边框/背景，只把发光文字叠进原图玻璃里，因此没有覆盖层可言。 */
 .hl-screen{
   position:absolute;left:22.6%;top:45.2%;width:27.8%;height:37%;
-  border-radius:22% 18% 20% 20% / 16% 15% 16% 16%;
-  background:
-    linear-gradient(180deg,rgba(210,235,235,.05),transparent 24%),
-    linear-gradient(148deg,#1a2a30 0%,#0c151a 46%,#070d11 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(150,190,190,.09),
-    inset 0 2px 14px rgba(0,0,0,.62),
-    inset 0 -8px 20px rgba(0,0,0,.4);
   padding:3cqw 2.7cqw 2.5cqw;display:flex;flex-direction:column;justify-content:space-between;
-  color:#e6f1ef;font-family:var(--mono);overflow:hidden;
-  transform:perspective(360px) rotateY(-1.1deg);
+  color:#e6f1ef;font-family:var(--mono);
+  mix-blend-mode:screen;   /* 像素自发光：只提亮玻璃，不遮挡原有反光与暗角 */
 }
-/* 左上斜向玻璃高光：对应原图屏幕那道反光 */
-.hl-screen::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
-  background:linear-gradient(118deg,rgba(196,228,228,.15) 0%,rgba(196,228,228,.055) 27%,transparent 46%);
-  mix-blend-mode:screen;}
-/* 玻璃内嵌暗角 + 极淡扫描纹理，模拟真实 TFT 表面 */
-.hl-screen::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
-  background:radial-gradient(125% 95% at 48% 18%,transparent 46%,rgba(0,0,0,.46) 100%),
-    repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px);}
+/* 极淡扫描纹理，让文字与玻璃处在同一层 TFT 质感里 */
+.hl-screen::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:repeating-linear-gradient(0deg,rgba(205,235,235,.014) 0 1px,transparent 1px 3px);}
 .hl-screen>*{position:relative;z-index:3;}
 .hl-row{display:flex;align-items:baseline;justify-content:space-between;gap:2%;}
 .hl-row b{font-size:5.5cqw;font-weight:400;letter-spacing:0;line-height:1;flex:none;
@@ -1645,7 +1632,7 @@ body{font-size:19px}
         <div class="float-card fc1">MIC · RMS <b>42</b> dB</div>
         <div class="float-card fc2">AROMA · <b>3</b> CH</div>
         <div class="hero-stage" id="heroStage">
-          <img class="hero-img" src="images/hero-product.jpg"
+          <img class="hero-img" src="images/hero-product-clean.png"
                alt="EmberSigh One 产品渲染图" loading="eager"
                onerror="window.imgFallback?imgFallback(this):this.style.display='none'">
           <span class="hero-sheen" aria-hidden="true"></span>
