@@ -1029,22 +1029,38 @@ table.pins td.gpio{font-family:var(--mono);font-size:9.5px;}
 .hero-live{position:absolute;inset:0;z-index:4;pointer-events:none;container-type:size;
   opacity:0;transition:opacity .4s;}
 .hero-live.on{opacity:1;}
-/* 屏幕：覆盖产品图原有屏幕区域，显示手机当前设置（时间/模式/场景/香氛/亮度） */
+/* 屏幕：贴合产品图自带的玻璃屏幕，只替换显示内容。
+   去掉亮描边与外投影（贴上去的最大破绽），保留玻璃斜反光与内嵌暗角，让文字像从屏幕里发光。 */
 .hl-screen{
-  position:absolute;left:20%;top:45%;width:30%;height:38%;border-radius:16%/11%;
-  background:linear-gradient(155deg,rgba(9,15,19,.95),rgba(16,26,31,.93));
-  border:1px solid rgba(180,214,214,.28);box-shadow:inset 0 1px 10px rgba(0,0,0,.6),0 3px 14px rgba(0,0,0,.35);
-  padding:7% 8%;display:flex;flex-direction:column;justify-content:space-between;
-  color:#dcecec;font-family:var(--mono);overflow:hidden;
+  position:absolute;left:22.6%;top:45.2%;width:27.8%;height:37%;
+  border-radius:22% 18% 20% 20% / 16% 15% 16% 16%;
+  background:
+    linear-gradient(180deg,rgba(210,235,235,.05),transparent 24%),
+    linear-gradient(148deg,#1a2a30 0%,#0c151a 46%,#070d11 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(150,190,190,.09),
+    inset 0 2px 14px rgba(0,0,0,.62),
+    inset 0 -8px 20px rgba(0,0,0,.4);
+  padding:3cqw 2.7cqw 2.5cqw;display:flex;flex-direction:column;justify-content:space-between;
+  color:#e6f1ef;font-family:var(--mono);overflow:hidden;
+  transform:perspective(360px) rotateY(-1.1deg);
 }
-.hl-screen::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(125deg,rgba(255,255,255,.1),transparent 38%);}
+/* 左上斜向玻璃高光：对应原图屏幕那道反光 */
+.hl-screen::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+  background:linear-gradient(118deg,rgba(196,228,228,.15) 0%,rgba(196,228,228,.055) 27%,transparent 46%);
+  mix-blend-mode:screen;}
+/* 玻璃内嵌暗角 + 极淡扫描纹理，模拟真实 TFT 表面 */
+.hl-screen::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  background:radial-gradient(125% 95% at 48% 18%,transparent 46%,rgba(0,0,0,.46) 100%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px);}
+.hl-screen>*{position:relative;z-index:3;}
 .hl-row{display:flex;align-items:baseline;justify-content:space-between;gap:2%;}
-.hl-row b{font-size:6cqw;font-weight:600;letter-spacing:.02em;line-height:1;flex:none;}
-.hl-row span{font-size:2.8cqw;letter-spacing:.04em;color:#9fc4c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.hl-scene{font-size:3.6cqw;letter-spacing:.02em;color:#f0e2c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  padding:5% 0;border-top:1px solid rgba(220,236,236,.14);border-bottom:1px solid rgba(220,236,236,.14);}
-.hl-foot{display:flex;justify-content:space-between;gap:3%;font-size:2.7cqw;letter-spacing:.02em;color:#9fc4c2;white-space:nowrap;}
+.hl-row b{font-size:5.5cqw;font-weight:400;letter-spacing:0;line-height:1;flex:none;
+  color:#eaf5f3;text-shadow:0 0 8px rgba(190,225,225,.35);}
+.hl-row span{font-size:2.3cqw;letter-spacing:.02em;color:#9dbcb9;white-space:nowrap;flex:none;}
+.hl-scene{font-size:3.1cqw;letter-spacing:.01em;color:#dbe8df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-align:center;padding:1.4cqw 0;opacity:.9;text-shadow:0 0 7px rgba(180,220,215,.3);}
+.hl-foot{display:flex;justify-content:space-between;gap:2%;font-size:2.35cqw;letter-spacing:.01em;color:#8faea9;white-space:nowrap;}
 #heroStage[data-app-aroma="on"] .hl-foot #hlAroma{color:#e9c98a;}
 /* 底部灯环：亮度由手机「亮度」滑杆驱动，关灯立即熄灭 */
 .hl-ring{
