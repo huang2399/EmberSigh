@@ -3893,7 +3893,7 @@ var serialBtn = $('serialBtn'), serialDot = $('serialDot'), serialText = $('seri
 
 /* 帧解析：DATA | RMS: 17 | STATE: CALM [| THR: 50/150]（对空格容错，THR 可选）
    协议状态统一为 CALM / NOISE / CALMING；旧固件的 RECOVER 在 applyRealData 里映射为 CALMING。 */
-var SERIAL_RE = /DATA\s*\|\s*RMS:\s*(\d+)\s*\|\s*STATE:\s*(\w+)(?:\s*\|\s*THR:\s*(\d+)\s*[\/,:]\s*(\d+))?/i;
+var SERIAL_RE = /DATA\s*\|\s*RMS:\s*(\d+)\s*\|\s*STATE:\s*(\w+)(?:\s*\|\s*THR:\s*(\d+)\s*[\/,:]\s*(\d+))?(?:\s*\|\s*TEMP:\s*([\d.]+))?(?:\s*\|\s*HEAP:\s*(\d+))?(?:\s*\|\s*MIST:\s*(\d+))?/i;
 window.__emberThr = null;   /* 固件回传的真实阈值 [quietTh, noiseTh]；null 表示仍是设计目标 50/150 */
 
 /* ── 统一硬件指令出口：全站唯一 window.emberWriter ──
@@ -3976,7 +3976,7 @@ function clearCalmHold(){
   if(calmHoldTimer){ clearTimeout(calmHoldTimer); calmHoldTimer = null; }
 }
 
-function applyRealData(rmsVal, hwState, thr){
+function applyRealData(rmsVal, hwState, thr, tel){
   rms = rmsVal;
   if(dispRms === null) dispRms = rmsVal;   /* 首帧直接对齐，不从旧假值滑过来 */
 
@@ -3985,6 +3985,13 @@ function applyRealData(rmsVal, hwState, thr){
     window.__emberThr = [thr[0], thr[1]];
     var thEl = $('thrMeta');
     if(thEl) thEl.textContent = 'THRESHOLD ' + thr[0] + ' / ' + thr[1] + ' · 固件回传';
+  }
+
+  /* 固件回传的真实遥测：芯片温度 / free heap / 累计喷雾秒数，覆盖演示数据 */
+  if(tel){
+    if(tel.temp != null && isFinite(tel.temp)){ var tv = $('tempVal'); if(tv) tv.innerHTML = tel.temp.toFixed(1) + '<small>°C</small>'; }
+    if(tel.heap != null && isFinite(tel.heap)){ var ut = $('scentTrend'); if(ut) ut.textContent = 'free heap ' + tel.heap + ' KB'; }
+    if(tel.mist != null && isFinite(tel.mist)){ var tt = $('tempTrend'); if(tt) tt.textContent = '累计喷雾 ' + tel.mist + ' s（固件回传）'; }
   }
 
   var s = String(hwState || '').toLowerCase();
@@ -4028,7 +4035,8 @@ function handleSerialLine(line){
   }
   var m = line.match(SERIAL_RE);
   if(!m || !serialMode) return;
-  applyRealData(parseInt(m[1], 10), m[2], m[3] ? [parseInt(m[3], 10), parseInt(m[4], 10)] : null);
+  applyRealData(parseInt(m[1], 10), m[2], m[3] ? [parseInt(m[3], 10), parseInt(m[4], 10)] : null,
+    { temp: m[5] != null ? parseFloat(m[5]) : null, heap: m[6] != null ? parseInt(m[6], 10) : null, mist: m[7] != null ? parseInt(m[7], 10) : null });
 }
 
 async function readLoop(){
@@ -4320,11 +4328,12 @@ function fmtDur(sec){
 }
 setInterval(function(){
   /* uptime 是页面真实计时，不属于演示数据 */
-  var uv = $('scentVal'), ut = $('scentTrend');
+  var uv = $('scentVal');
   if(uv) uv.textContent = fmtDur((Date.now() - telBoot) / 1000);
-  if(ut) ut.textContent = 'free heap ' + telHeap + ' KB';
 
-  if(serialMode) return;   /* 串口接入后由真实回传字段驱动 */
+  if(serialMode) return;   /* 串口接入后 heap / 温度 / 喷雾由固件回传字段驱动，不覆盖 */
+  var ut = $('scentTrend');
+  if(ut) ut.textContent = 'free heap ' + telHeap + ' KB';
   telTemp = clamp(telTemp + (Math.random() - .5) * .2, 38.5, 46.0);
   telHeap = clamp(telHeap + Math.round((Math.random() - .5) * 2), 196, 228);
   if(state !== 'noise') telMist += 1.6;   /* 仅在非退让态累计喷雾时间（估算） */
