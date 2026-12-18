@@ -221,9 +221,11 @@
   var DIM_RED = [142, 59, 50];
   var GRAY = [120, 124, 116];
 
+  /* 全功能版规划 8 颗 WS2812；MVP 为板载单颗 RGB（GPIO48） */
+  ES.LED_COUNT = 8;
   ES.VirtualLight = function () {
     this.leds = [];
-    for (var i = 0; i < 16; i++) {
+    for (var i = 0; i < ES.LED_COUNT; i++) {
       this.leds.push({ color: WARM.slice(), level: 0.7, t: 1, brightness: 0.7 });
     }
     this.time = 0;
@@ -235,7 +237,7 @@
     this.time += dt;
     this.mode = mode;
     var failed = !!ES.faults.light;
-    if (failed && !this.failedLogged) { ES.logger.error('LED', 'WS2812 ring failure · all LEDs offline'); this.failedLogged = true; }
+    if (failed && !this.failedLogged) { ES.logger.error('LED', 'RGB ring failure · all LEDs offline'); this.failedLogged = true; }
     if (!failed) this.failedLogged = false;
 
     var targetColor = failed ? GRAY : (mode === 'WARM' ? WARM : DIM_RED);
@@ -257,7 +259,7 @@
   ES.VirtualLight.prototype.reset = function () {
     this.time = 0;
     this.mode = 'WARM';
-    for (var i = 0; i < 16; i++) {
+    for (var i = 0; i < ES.LED_COUNT; i++) {
       this.leds[i] = { color: WARM.slice(), level: 0.7, t: 1, brightness: 0.7 };
     }
     this.failedLogged = false;

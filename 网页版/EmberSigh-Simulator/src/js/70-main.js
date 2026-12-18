@@ -66,7 +66,7 @@
     openSegment('QUIET', performance.now());
     ES.logger.info('SYS', 'EmberSigh virtual HAL initialized · ESP32-S3-EYE (Virtual)');
     ES.logger.info('ENGINE', 'Signal engine ready · EMA α=' + ES.config.alpha.toFixed(2) + ' · thresholds ' + ES.config.quietThreshold + '/' + ES.config.noiseThreshold + ' · quiet hold ' + ES.config.quietSeconds + 's');
-    ES.logger.info('HAL', 'Virtual MIC / MAX98357A / MOS / WS2812×16 online');
+    ES.logger.info('HAL', 'Virtual MIC / MAX98357A / MOS / RGB ring online');
     ctx.mic.setScenario('bedroom');
     ES.logger.ok('ENV', 'Environment input initialized · quiet bedroom');
     requestAnimationFrame(frame);

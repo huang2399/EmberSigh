@@ -5,7 +5,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EmberSigh 听眠 · AI 原生睡眠环境调节系统</title>
-<meta name="description" content="EmberSigh 听眠 —— AI 原生睡眠环境调节系统。理解睡前意图，记忆环境偏好，端侧感知并智能编排声音、香氛与氛围灯光。">
+<meta name="description" content="EmberSigh 听眠 —— 端侧睡眠环境调节系统。I2S MEMS 麦克风实时感知环境声，CALM / NOISE / CALMING 迟滞三态驱动声景、香氛与氛围光。当前为确定性感知基线，AI 意图理解与编排为路线图。">
+<link rel="canonical" href="https://huang2399.github.io/EmberSigh/">
+<link rel="icon" type="image/png" href="images/product-final.png">
+<link rel="apple-touch-icon" href="images/product-final.png">
+<meta name="theme-color" content="#f7f1e6">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EmberSigh 听眠">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="EmberSigh 听眠 · AI 原生睡眠环境调节系统">
+<meta property="og:description" content="端侧感知 · 声景 · 香氛 · 氛围光，数据不出设备。当前为确定性感知基线，AI 编排为路线图。">
+<meta property="og:url" content="https://huang2399.github.io/EmberSigh/">
+<meta property="og:image" content="https://huang2399.github.io/EmberSigh/images/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="EmberSigh 听眠 · 概念原型封面">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="EmberSigh 听眠 · AI 原生睡眠环境调节系统">
+<meta name="twitter:description" content="端侧感知 · 声景 · 香氛 · 氛围光，数据不出设备。">
+<meta name="twitter:image" content="https://huang2399.github.io/EmberSigh/images/og-cover.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Serif+SC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -590,7 +608,19 @@ footer{position:relative;z-index:2;margin-top:50px;
 /* 遥测卡片 */
 .console-right{display:flex;flex-direction:column;gap:16px;min-width:0;}
 .console-right .term-card{flex:1;}
-.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:none;}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:none;position:relative;}
+/* 遥测未接入硬件时的醒目提示；串口连接后自动隐藏 */
+.demo-badge{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;padding:4px 11px;border-radius:999px;
+  color:#2a1c06;background:linear-gradient(120deg,#f3cd7c,#e2a24b);
+  box-shadow:0 8px 18px -10px rgba(226,162,75,.95);}
+.demo-badge[hidden]{display:none;}
+/* 手动下发硬件指令（CALM / CALMING / NOISE） */
+.hw-send{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.hw-send-k{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-faint);}
+.hw-send-btn{font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:5px 12px;border-radius:999px;
+  border:1px solid rgba(176,141,87,.28);background:#fffdf8;color:var(--ink-soft);cursor:pointer;transition:all .16s;}
+.hw-send-btn:hover{border-color:var(--gold);color:var(--ink);transform:translateY(-1px);}
 .stat-card{
   padding:15px 17px;border-radius:18px;position:relative;overflow:hidden;
   font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','PingFang SC','Microsoft YaHei',sans-serif;
@@ -1614,9 +1644,9 @@ body{font-size:19px}
           智能编排声音、香氛与氛围灯光 —— 让睡前环境，恰到好处。
         </p>
         <div class="chips">
-          <div class="chip"><span class="k">Intent</span>意图理解</div>
-          <div class="chip"><span class="k">Memory</span>偏好记忆</div>
-          <div class="chip"><span class="k">Agent</span>智能体编排</div>
+          <div class="chip"><span class="k">Intent</span>意图理解 (Roadmap)</div>
+          <div class="chip"><span class="k">Memory</span>偏好记忆 (Roadmap)</div>
+          <div class="chip"><span class="k">Agent</span>智能体编排 (Roadmap)</div>
           <div class="chip"><span class="k">0</span>摄像头</div>
         </div>
         <div class="hero-cta">
@@ -1624,12 +1654,12 @@ body{font-size:19px}
           <a class="btn-ghost" href="#dev">查看技术架构</a>
         </div>
         <div style="margin-top:16px;">
-          <span class="ai-badge concept"><i></i>意图/记忆/编排为路线图能力 · 当前展示为概念原型</span>
+          <span class="ai-badge concept"><i></i>当前为确定性感知基线（I2S MEMS 麦克风 · RMS/EMA 迟滞三态）· AI 编排为路线图</span>
         </div>
       </div>
 
       <div class="hero-visual" id="heroVisual">
-        <div class="float-card fc1">MIC · RMS <b>42</b> dB</div>
+        <div class="float-card fc1">MIC · RMS <b>42</b> dBFS</div>
         <div class="float-card fc2">AROMA · <b>3</b> CH</div>
         <div class="hero-stage" id="heroStage">
           <img class="hero-img" src="images/hero-product-clean.png"
@@ -1935,7 +1965,7 @@ body{font-size:19px}
       <figure class="infofig reveal">
         <img src="images/poster.jpg" alt="EmberSigh 产品海报：功能亮点、使用场景与整机尺寸" loading="eager"
              onerror="window.imgFallback?imgFallback(this):this.style.display='none'">
-        <figcaption><b>EmberSigh 产品海报</b> · 智能环境控制 / 习惯记忆 / 定时仪式 / 声景 / 健康自检 —— 睡前放松 · 专注工作 · 瑜伽冥想三大场景，整机约 70mm</figcaption>
+        <figcaption><b>EmberSigh 产品海报</b> · 智能环境控制 / 习惯记忆 / 定时仪式 / 声景 / 设备自检 —— 睡前放松 · 专注工作 · 瑜伽冥想三大场景，概念尺寸 145×105×165mm（TBD）</figcaption>
       </figure>
     </section>
 
@@ -1954,7 +1984,7 @@ body{font-size:19px}
           </div>
           <div>
             <h3>纯听觉感知</h3>
-            <p>ES8311 Codec + 滑动平均滤波 + 迟滞区间，只判断"此刻是否适合打扰"。</p>
+            <p>I2S MEMS 数字麦克风 + 滑动平均滤波 + 迟滞区间，只判断"此刻是否适合打扰"。</p>
             <span class="tag">PRIVACY BY DEFAULT</span>
           </div>
         </div>
@@ -2033,7 +2063,7 @@ body{font-size:19px}
           </div>
           <div class="spec-item">
             <div class="s-label">感知</div>
-            <div class="s-value">ES8311 Codec · I²S 麦克风<small>ESP32-S3-EYE 板载 · 仅环境声，无摄像头</small></div>
+            <div class="s-value">I2S MEMS 数字麦克风<small>ESP32-S3-EYE 板载 I2S 输入 · 引脚 41/42/2 · 无独立 codec · 仅环境声</small></div>
           </div>
           <div class="spec-item">
             <div class="s-label">音频</div>
@@ -2049,7 +2079,7 @@ body{font-size:19px}
           </div>
           <div class="spec-item">
             <div class="s-label">氛围灯</div>
-            <div class="s-value">WS2812 ×16 灯环<small>RMT 驱动 · 退让时转暗红</small></div>
+            <div class="s-value">RGB 灯环 · MVP 单颗<small>板载 GPIO48 · 全功能版 8 颗（规划）· 退让时转暗红</small></div>
           </div>
           <div class="spec-item">
             <div class="s-label">计算</div>
@@ -2061,7 +2091,7 @@ body{font-size:19px}
           </div>
           <div class="spec-item">
             <div class="s-label">状态机</div>
-            <div class="s-value">Calm → Noise → Calming<small>冷却 3.0s · 迟滞阈值 50/150</small></div>
+            <div class="s-value">Calm → Noise → Calming<small>冷却 3.0s · 迟滞阈值 50/150（设计目标）</small></div>
           </div>
           <div class="spec-item">
             <div class="s-label">供电</div>
@@ -2083,8 +2113,8 @@ body{font-size:19px}
               <div class="wave"><i></i><i></i><i></i><i></i><i></i></div>
             </div>
           </div>
-          <div class="dim dim-h">Ø 96 mm</div>
-          <div class="spec-note">概念样机尺寸 · FINAL DIMENSIONS TBA</div>
+          <div class="dim dim-h">145 mm</div>
+          <div class="spec-note">概念尺寸 TBD · 145 × 105 × 165 mm</div>
         </div>
       </div>
     </section>
@@ -2179,7 +2209,7 @@ body{font-size:19px}
             <div class="ai-runtime-item"><div class="rt-top"><span class="rt-name">环境状态</span><span class="ai-badge sim"><i></i>模拟</span></div><div class="rt-val" id="rtState">CALM</div><div class="rt-desc"><abbr class="term-hint" title="RMS = 当前噪音能量；EMA = 平滑后的稳定值。双阈值判定安静 / 吵闹 / 恢复三种状态。">RMS/EMA</abbr> 三态判定 · 数字孪生引擎</div></div>
             <div class="ai-runtime-item"><div class="rt-top"><span class="rt-name">声景输出</span><span class="ai-badge sim"><i></i>模拟</span></div><div class="rt-val" id="rtAudio">42%</div><div class="rt-desc">森林 PCM · MAX98357A（联调中）</div></div>
             <div class="ai-runtime-item"><div class="rt-top"><span class="rt-name">香氛输出</span><span class="ai-badge sim"><i></i>模拟</span></div><div class="rt-val" id="rtAroma">ON</div><div class="rt-desc">MOS 单路验证 · 多通道规划中</div></div>
-            <div class="ai-runtime-item"><div class="rt-top"><span class="rt-name">灯环状态</span><span class="ai-badge sim"><i></i>模拟</span></div><div class="rt-val" id="rtLight">暖光</div><div class="rt-desc">WS2812 ×16 · 联调中</div></div>
+            <div class="ai-runtime-item"><div class="rt-top"><span class="rt-name">灯环状态</span><span class="ai-badge sim"><i></i>模拟</span></div><div class="rt-val" id="rtLight">暖光</div><div class="rt-desc">MVP 板载单颗 RGB · 全功能 8 颗（规划）</div></div>
             <div class="ai-runtime-item"><div class="rt-top"><span class="rt-name">执行器连接</span><span class="ai-badge real"><i></i>真实</span></div><div class="rt-val" id="rtConn" style="font-size:15px;">未连接</div><div class="rt-desc" id="rtConnDesc">Web Serial · 点击上方按钮连接</div></div>
             <div class="ai-runtime-item"><div class="rt-top"><span class="rt-name">实时日志</span><span class="ai-badge real"><i></i>真实</span></div><div class="rt-val" style="font-size:14px;" id="rtLogState">待机</div><div class="rt-desc">详见右侧 HAL / SENSOR 终端</div></div>
           </div>
@@ -2237,7 +2267,7 @@ body{font-size:19px}
                       <div class="tft-head"><span class="tft-state"><i></i><b data-tft-state>QUIET</b></span><span data-tft-time>22:30</span></div>
                       <div class="tft-rule"></div>
                       <div class="tft-center"><div class="tft-moon" data-tft-icon>☾</div><div class="tft-mode" data-tft-mode>SLEEP</div></div>
-                      <div class="tft-row"><span>RMS</span><b data-tft-rms>042</b><span>dB</span><span class="tft-spacer"></span><span data-tft-env>CALM</span></div>
+                      <div class="tft-row"><span>RMS</span><b data-tft-rms>042</b><span>dBFS</span><span class="tft-spacer"></span><span data-tft-env>CALM</span></div>
                       <div class="tft-meter"><i data-tft-meter style="width:24%"></i></div>
                       <div class="tft-rows">
                         <div><span>♪ FOREST</span><b data-tft-audio>62%</b></div>
@@ -2292,8 +2322,8 @@ body{font-size:19px}
             <canvas class="viz-cv" id="vizCv" width="380" height="380"></canvas>
           </div>
           <div class="breath-text">
-            <div class="big" id="bpm">12.6 bpm</div>
-            <div class="small" id="phoneSmall">BREATHING · 深蓝呼吸</div>
+            <div class="big" id="bpm">RMS 042 dBFS</div>
+            <div class="small" id="phoneSmall">AMBIENT RMS · 深蓝呼吸</div>
           </div>
           <div class="phone-nav"></div>
         </div>
@@ -2316,7 +2346,7 @@ body{font-size:19px}
             <div class="bars" id="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <div class="scr-content">
               <div class="scr-main" id="scrMain">Calm</div>
-              <div class="scr-sub" id="scrSub">42 dB · 环境稳定</div>
+              <div class="scr-sub" id="scrSub">42 dBFS · 环境稳定</div>
             </div>
             <div class="scr-foot" id="scrFoot">SCENE · 森林鸟鸣 42% ｜ AROMA · 薰衣草 82%</div>
           </div>
@@ -2331,8 +2361,14 @@ body{font-size:19px}
         </div>
 
         <button class="btn" id="clapBtn">模拟拍手 · 触发噪音</button>
+        <div class="hw-send" id="hwSend">
+          <span class="hw-send-k">下发硬件指令</span>
+          <button type="button" class="hw-send-btn" data-cmd="CALM">CALM</button>
+          <button type="button" class="hw-send-btn" data-cmd="CALMING">CALMING</button>
+          <button type="button" class="hw-send-btn" data-cmd="NOISE">NOISE</button>
+        </div>
         <div class="screen-meta">
-          <span title="双阈值：安静上限 50、噪声触发线 150。平滑能量低于 50 判为安静，越过 150 才触发退让，中间为迟滞区不误动作。"><abbr class="term-hint">THRESHOLD 50 / 150</abbr></span>
+          <span title="双阈值：安静上限 50、噪声触发线 150（设计目标）。平滑能量低于 50 判为安静，越过 150 才触发退让，中间为迟滞区不误动作。固件可用 THR 字段回传实测阈值，接入后此处自动改为实测值。"><abbr class="term-hint" id="thrMeta">THRESHOLD 50 / 150 · 设计目标</abbr></span>
           <span title="EMA = 指数移动平均，把忽高忽低的瞬时噪音抹平；α=0.20 表示更看重历史、反应更稳，不会因一声咳嗽就误触发。"><abbr class="term-hint">EMA α = 0.20</abbr></span>
           <span title="冷却时间：确认恢复安静后，还要连续安静 3 秒才重新开香氛，避免噪声来来回回时设备反复切换。"><abbr class="term-hint">COOLDOWN 3.0s</abbr></span>
         </div>
@@ -2344,7 +2380,7 @@ body{font-size:19px}
             <dt>EMA（平滑值）</dt>
             <dd>把 RMS 做加权平均后的稳定值。系统真正看的是它，用来过滤短促杂音，避免误判。</dd>
             <dt>THRESHOLD（双阈值）</dt>
-            <dd>50 与 150 两条线：低于 50 视为安静，高于 150 才判定吵闹；两条线之间是缓冲带，防止状态来回跳。</dd>
+            <dd>50 与 150 两条线：低于 50 视为安静，高于 150 才判定吵闹；两条线之间是缓冲带，防止状态来回跳。此为设计目标值，固件可用 THR 字段回传实测阈值，接入后以实测为准。</dd>
             <dt>COOLDOWN（冷却）</dt>
             <dd>环境恢复安静后的观察期（3 秒）。确认真的安静了，香氛与声景才重新开启。</dd>
           </dl>
@@ -2354,21 +2390,22 @@ body{font-size:19px}
 
       <!-- 右：遥测数据卡片 + 日志终端 -->
       <div class="console-right">
-        <div class="stat-row">
+        <div class="stat-row" id="telRow">
+          <span class="demo-badge" id="telDemoBadge">● 演示数据 · DEMO（未接入硬件）</span>
           <div class="stat-card">
-            <div class="k">Battery 电量</div>
-            <div class="v" id="battVal">87<small>%</small></div>
-            <div class="trend" id="battTrend">▲ 充电中 · 280mA</div>
+            <div class="k">Power 供电</div>
+            <div class="v" id="battVal">USB<small>5V</small></div>
+            <div class="trend" id="battTrend">板载供电 · 无电池</div>
           </div>
           <div class="stat-card">
-            <div class="k">Scent 剩余香氛</div>
-            <div class="v" id="scentVal">64<small>%</small></div>
-            <div class="trend" id="scentTrend">松木 · 柑橘混合</div>
+            <div class="k">Uptime 运行时长</div>
+            <div class="v" id="scentVal">00:00:00</div>
+            <div class="trend" id="scentTrend">free heap -- KB</div>
           </div>
           <div class="stat-card">
-            <div class="k">Temp 核心温度</div>
-            <div class="v" id="tempVal">36.2<small>°C</small></div>
-            <div class="trend" id="tempTrend">正常范围</div>
+            <div class="k">Chip Temp 芯片温度</div>
+            <div class="v" id="tempVal">--<small>°C</small></div>
+            <div class="trend" id="tempTrend">累计喷雾 --（估算）</div>
           </div>
         </div>
 
@@ -2386,7 +2423,7 @@ body{font-size:19px}
         <div class="flow-card glass">
           <div class="f-step">TRIGGER</div>
           <h3>听见</h3>
-          <div class="f-en">RMS &gt; 150 · 连续 2s</div>
+          <div class="f-en">RMS &gt; 150（设计目标）· 连续 2s</div>
           <p>EMA 平滑后的噪音能量越过迟滞上阈，主状态机立刻切入 Noise —— 不等你的确认，也不发出任何提示音。</p>
           <div class="f-bar"><i style="background:linear-gradient(90deg,#e2a294,#b0442f)"></i></div>
         </div>
@@ -2398,7 +2435,7 @@ body{font-size:19px}
           <div class="f-bar"><i style="background:linear-gradient(90deg,#c9a86f,#b08d57)"></i></div>
         </div>
         <div class="flow-card glass">
-          <div class="f-step">RECOVER</div>
+          <div class="f-step">CALMING</div>
           <h3>回归</h3>
           <div class="f-en">安静 3s 后平滑恢复</div>
           <p>冷却环走完一圈，声景渐入、香氛起雾、灯环呼吸 —— 像什么都没发生过，这正是设计的目的。</p>
@@ -2416,27 +2453,27 @@ body{font-size:19px}
       </div>
     </section>
 
-    <!-- 实机运行状态 · 真实屏幕照片 -->
+    <!-- 概念渲染 · 目标形态 -->
     <section class="sec">
       <div class="sec-head reveal">
-        <h2>实机运行状态。</h2>
-        <div class="sub">Real device · 240×240 TFT · 三级状态机</div>
+        <h2>概念渲染 · 目标形态。</h2>
+        <div class="sub">Concept render · 240×240 TFT · 三级状态机（目标形态）</div>
       </div>
       <div class="shot-row">
         <figure class="shot reveal">
-          <img src="images/screen-calm.jpg" alt="实机 Calm 状态" loading="eager"
+          <img src="images/screen-calm.jpg" alt="概念渲染：CALM 状态屏幕（目标形态）" loading="eager"
                onerror="window.imgFallback?imgFallback(this):this.style.display='none'">
-          <figcaption>实机运行状态：CALM · 蓝色呼吸待机</figcaption>
+          <figcaption>概念渲染（目标形态）：CALM · 蓝色呼吸待机</figcaption>
         </figure>
         <figure class="shot reveal">
-          <img src="images/screen-noise.jpg" alt="实机 Noise 状态" loading="eager"
+          <img src="images/screen-noise.jpg" alt="概念渲染：NOISE 状态屏幕（目标形态）" loading="eager"
                onerror="window.imgFallback?imgFallback(this):this.style.display='none'">
-          <figcaption>实机运行状态：NOISE · 红色防守退让</figcaption>
+          <figcaption>概念渲染（目标形态）：NOISE · 红色防守退让</figcaption>
         </figure>
         <figure class="shot reveal">
-          <img src="images/screen-calming.jpg" alt="实机 Calming 状态" loading="eager"
+          <img src="images/screen-calming.jpg" alt="概念渲染：CALMING 状态屏幕（目标形态）" loading="eager"
                onerror="window.imgFallback?imgFallback(this):this.style.display='none'">
-          <figcaption>实机运行状态：CALMING · 橙色冷却缓冲</figcaption>
+          <figcaption>概念渲染（目标形态）：CALMING · 橙色冷却缓冲</figcaption>
         </figure>
       </div>
     </section>
@@ -2753,8 +2790,8 @@ body{font-size:19px}
         <div class="ai-stack-layers">
           <div class="ai-layer"><span class="al-no">L1</span><div><div class="al-name">用户意图与交互层</div><div class="al-detail">自然语言输入 · App 概念界面 · 场景卡片与反馈入口</div></div><div class="al-tags"><span class="dev-status plan">规划中</span></div></div>
           <div class="ai-layer"><span class="al-no">L2</span><div><div class="al-name">AI 理解 · 记忆 · 编排层</div><div class="al-detail">意图解析 · 偏好记忆 · Agent 任务编排 · 场景生成（接口预留）</div></div><div class="al-tags"><span class="dev-status plan">规划中</span></div></div>
-          <div class="ai-layer"><span class="al-no">L3</span><div><div class="al-name">端侧环境感知与实时决策层</div><div class="al-detail">ES8311 · RMS / 滑动平均 / EMA(α=0.2) · Calm/Noise/Calming 迟滞三态 · 阈值 50/150 · 3s 确认</div></div><div class="al-tags"><span class="dev-status done">已验证</span></div></div>
-          <div class="ai-layer"><span class="al-no">L4</span><div><div class="al-name">多模态硬件执行层</div><div class="al-detail">MAX98357A + 3070 喇叭（联调中）· MOS 香氛单路（已验证）· WS2812 灯环（联调中）· ST7789 屏</div></div><div class="al-tags"><span class="dev-status ing">联调中</span></div></div>
+          <div class="ai-layer"><span class="al-no">L3</span><div><div class="al-name">端侧环境感知与实时决策层</div><div class="al-detail">I2S MEMS 麦克风 · RMS / 滑动平均 / EMA(α=0.2) · CALM/NOISE/CALMING 迟滞三态 · 阈值 50/150（设计目标）· 3s 确认</div></div><div class="al-tags"><span class="dev-status done">已验证</span></div></div>
+          <div class="ai-layer"><span class="al-no">L4</span><div><div class="al-name">多模态硬件执行层</div><div class="al-detail">MAX98357A + 3070 喇叭（联调中）· MOS 香氛单路（已验证）· RGB 灯环（MVP 板载单颗 / 全功能 8 颗规划）· ST7789 屏</div></div><div class="al-tags"><span class="dev-status ing">联调中</span></div></div>
           <div class="ai-layer"><span class="al-no">L5</span><div><div class="al-name">反馈与偏好更新层</div><div class="al-detail">用户反馈采集 · 偏好增量更新 · 下一次场景推荐（概念原型）</div></div><div class="al-tags"><span class="dev-status plan">规划中</span></div></div>
         </div>
         <div class="ai-stack-note">
@@ -2781,7 +2818,7 @@ body{font-size:19px}
       </div>
     </section>
 
-    <!-- 工程验证板实拍 -->
+    <!-- 工程验证板 · 概念渲染 -->
     <section class="dcard reveal" style="margin-bottom:20px;padding:20px 24px;display:flex;gap:26px;align-items:center;flex-wrap:wrap;">
       <img class="board-img" src="images/board-prototype.jpg" alt="ESP32-S3 概念机内部结构渲染" loading="eager"
            onerror="window.imgFallback?imgFallback(this):this.style.display='none'">
@@ -2789,7 +2826,7 @@ body{font-size:19px}
         <div class="card-title" style="margin-bottom:8px;"><span class="tick"></span>概念机内部结构 · 渲染</div>
         <div style="font-family:var(--serif);font-size:12.5px;line-height:2;color:rgba(238,245,242,.72);">
           基于 <b style="color:#eef5f2;">ESP32-S3-EYE</b> 的概念机内部结构验证<br>
-          I2S 数字麦克风 · 三通道 MOS 雾化 · WS2812 灯环 · 240×240 LVGL 屏
+          I2S MEMS 数字麦克风 · 三通道 MOS 雾化 · RGB 灯环 · 240×240 LVGL 屏
         </div>
       </div>
     </section>
@@ -2801,7 +2838,7 @@ body{font-size:19px}
         <img src="images/structure.jpg" alt="EmberSigh 内部结构爆炸图：屏幕面板、灯环、主板、喇叭、雾化舱与后盖分解" loading="eager"
              onerror="window.imgFallback?imgFallback(this):this.style.display='none'">
         <figcaption style="background:rgba(255,255,255,.05);border-top-color:rgba(255,255,255,.14);color:rgba(238,245,242,.72);">
-          <b style="color:#eef5f2;">内部结构分解</b> · 屏幕面板+灯环 / 屏幕支架 / 主控主板（ESP32-S3-EYE）/ 喇叭（3070）/ 雾化舱（加速器）/ 后盖 —— 外观三视图 145×105×165mm
+          <b style="color:#eef5f2;">内部结构分解</b> · 屏幕面板+灯环 / 屏幕支架 / 主控主板（ESP32-S3-EYE）/ 喇叭（3070）/ 雾化舱（加速器）/ 后盖 —— 外观三视图 145×105×165mm（概念尺寸 TBD）
         </figcaption>
       </figure>
     </section>
@@ -2826,7 +2863,7 @@ body{font-size:19px}
             <div class="arch-periph" id="ph-mic">
               <div class="icon">🎙️</div>
               <div class="n-name">麦克风</div>
-              <div class="n-sub">ES8311 Codec · I²S<br>环境声纹采集</div>
+              <div class="n-sub">I2S MEMS 数字麦克风<br>环境声纹采集</div>
             </div>
             <div class="arch-periph" id="ph-spk">
               <div class="icon">🔊</div>
@@ -2918,8 +2955,8 @@ body{font-size:19px}
 
             <g>
               <rect x="700" y="272" width="272" height="66" rx="14" fill="url(#modG)" stroke="rgba(255,255,255,.12)"/>
-              <text x="718" y="296" class="dmod-title">WS2812 · 16 灯环</text>
-              <text x="718" y="314" class="dmod-sub">RMT · 5V / 0.96A 峰值</text>
+              <text x="718" y="296" class="dmod-title">RGB 灯环 · MVP 单颗</text>
+              <text x="718" y="314" class="dmod-sub">MVP 板载 GPIO48 · 全功能 8 颗（规划）</text>
               <circle cx="700" cy="290" r="4" fill="#4ade80"/><text x="684" y="294" class="dmod-sub" text-anchor="end">DIN</text>
             </g>
 
@@ -2977,7 +3014,7 @@ body{font-size:19px}
             <div class="pit"><span class="n">02</span><div><b>IO16 / IO17 / IO18 原属 Camera DVP。</b> 使用前拔掉摄像头排线，否则总线被占用。</div></div>
             <div class="pit"><span class="n">03</span><div><b>供电必须隔离。</b> 加湿器走充电宝 → MOS DC+；ESP32 只吃电脑 USB 5V，禁止共用同一路。</div></div>
             <div class="pit"><span class="n">04</span><div><b>所有 GND 必须共地。</b> 功放、灯环、MOS、主控缺一根都会造成底噪或随机复位。</div></div>
-            <div class="pit"><span class="n">05</span><div><b>灯环布线。</b> 16 颗全白约 <span class="k">0.96A</span>，数据线串 330Ω，就近加 1000µF 电解。</div></div>
+            <div class="pit"><span class="n">05</span><div><b>灯环布线。</b> MVP 直接用板载单颗 RGB（GPIO48），不占额外供电；全功能版规划 8 颗 WS2812，全白峰值约 <span class="k">0.48A</span>，数据线串 330Ω，就近加 1000µF 电解。</div></div>
           </div>
         </div>
       </div>
@@ -2996,7 +3033,7 @@ body{font-size:19px}
         </div>
         <div>
           <div class="s-label">感知</div>
-          <div class="s-value">ES8311 Codec 板载麦克风<small>I²S · 48kHz/16bit · 仅环境声 · ESP32-S3-EYE 自带</small></div>
+          <div class="s-value">I2S MEMS 数字麦克风（板载）<small>I2S 输入 · 引脚 41/42/2 · 48kHz/16bit · 仅环境声</small></div>
         </div>
         <div>
           <div class="s-label">音频输出</div>
@@ -3083,7 +3120,7 @@ window.addEventListener('message', function(e){
   if(d.type === 'embersigh:command'){ sendToHardware(d.command); return; }
   /* 左侧数字孪生状态变化 → 右侧香氛机展示同步（QUIET/TRANSITION/DISTURBANCE） */
   if(d.type === 'embersigh:state'){
-    var m = { QUIET:'calm', TRANSITION:'calming', DISTURBANCE:'noise', CALM:'calm', CALMING:'calming', NOISE:'noise' }[String(d.state || '').toUpperCase()];
+    var m = { QUIET:'calm', TRANSITION:'calming', DISTURBANCE:'noise', CALM:'calm', CALMING:'calming', NOISE:'noise', RECOVER:'calming' }[String(d.state || '').toUpperCase()];
     if(m && window.paintDevice) window.paintDevice(m);
     return;
   }
@@ -3143,7 +3180,7 @@ window.applyDeviceMirror = function(d){
   if(f.mic){ faultList.push('MIC'); faultEffects.push('MIC 失效 → 无有效采样，RMS 输入中断'); }
   if(f.audio){ faultList.push('AUDIO'); faultEffects.push('功放失效 → 声景音量强制 0%，TFT 显示 ERR'); }
   if(f.aroma){ faultList.push('AROMA'); faultEffects.push('MOS 失效 → GPIO 强制 HIGH，雾化与雾气停止'); }
-  if(f.light){ faultList.push('LED'); faultEffects.push('WS2812 失效 → 16 颗灯珠全部熄灭'); }
+  if(f.light){ faultList.push('LED'); faultEffects.push('RGB 失效 → MVP 板载灯熄灭；全功能版 8 颗全灭'); }
   if(f.battery){ faultList.push('BATT'); faultEffects.push('低电量 → 声景与灯环降额至 70%'); }
   if(f.sensor){ faultList.push('SENSOR'); faultEffects.push('传感器异常 → RMS 冻结在 ' + (fx.rmsHold||0)); }
   dev.dataset.fault = faultList.length ? faultList.join('/') : '';
@@ -3215,8 +3252,9 @@ window.applyDeviceMirror = function(d){
   if(cap){
     var base = faultList.length ? ('FAULT · ' + faultList.join(' + ') + ' · 上列后果已同步')
       : (s === 'disturbance' ? 'NOISE / YIELDING' : (s === 'transition' ? 'CALMING / CONFIRMING' : 'QUIET / SLEEP'));
+    var hwThr = window.__emberThr;   /* 固件回传的真实阈值优先，否则用设计目标 */
     var emaTxt = (typeof sig.ema === 'number') ?
-      ('EMA ' + Math.round(sig.ema) + ' / 阈 ' + Math.round(sig.quietTh||50) + '·' + Math.round(sig.noiseTh||150)) : '';
+      ('EMA ' + Math.round(sig.ema) + ' / 阈 ' + Math.round(hwThr ? hwThr[0] : (sig.quietTh||50)) + '·' + Math.round(hwThr ? hwThr[1] : (sig.noiseTh||150))) : '';
     var line2 = demo.running ? ('DEMO ' + ((demo.stage>=0?demo.stage:0)+1) + '/5 · ' + (demo.title||'演示中')) :
       ((sig.scenario ? sig.scenario + ' · ' : '') + emaTxt + ' · 与左侧数字孪生实时同步');
     cap.innerHTML = 'LIVE VIRTUAL RENDER · ' + base + '<br><span class="uc-device-sub">' + line2 + '</span>';
@@ -3267,6 +3305,107 @@ function realMicStart(){
   });
 }
 
+/* ── 6. 首页声景：Web Audio 合成（滤波噪声 + 慢速 LFO），没有功放也能出声 ──
+   由手机界面「正在播放 / 场景 / 音量」驱动；CALM 慢速渐入，NOISE 立即压低到 0。 */
+(function ambientModule(){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return;
+  var ctx = null, master = null, nodes = null, gesture = false;
+  var cur = { scene:'', vol:0, playing:false, state:'calm' };
+
+  /* 三种声景 = 同一条粉红噪声 + 不同滤波器与 LFO 速率 */
+  var SCENE = {
+    '森林雨声': { type:'bandpass', freq:1150, q:0.7, lfoRate:0.13, lfoDepth:0.20, base:0.55 },
+    '轻柔海浪': { type:'lowpass',  freq:520,  q:0.6, lfoRate:0.07, lfoDepth:0.55, base:0.78 },
+    '山间溪流': { type:'bandpass', freq:2300, q:1.1, lfoRate:0.42, lfoDepth:0.16, base:0.42 }
+  };
+
+  function noiseBuffer(){
+    var len = Math.floor(ctx.sampleRate * 3), buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0), b0 = 0, b1 = 0, b2 = 0;
+    for(var i = 0; i < len; i++){
+      var w = Math.random() * 2 - 1;
+      b0 = 0.99765 * b0 + w * 0.0990460;   /* 近似粉红噪声，听感比白噪更接近自然声 */
+      b1 = 0.96300 * b1 + w * 0.2965164;
+      b2 = 0.57000 * b2 + w * 1.0526913;
+      d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2;
+    }
+    return buf;
+  }
+
+  function ensure(){
+    if(ctx) return true;
+    try{
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+      var src = ctx.createBufferSource(); src.buffer = noiseBuffer(); src.loop = true;
+      var filt = ctx.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = 1150; filt.Q.value = 0.7;
+      var swell = ctx.createGain(); swell.gain.value = 1;
+      var lfo = ctx.createOscillator(); lfo.frequency.value = 0.13;
+      var lfoGain = ctx.createGain(); lfoGain.gain.value = 0.2;
+      lfo.connect(lfoGain); lfoGain.connect(swell.gain);   /* 慢速 LFO 调制音量 = 呼吸/浪涌 */
+      src.connect(filt); filt.connect(swell); swell.connect(master);
+      src.start(); lfo.start();
+      nodes = { src:src, filt:filt, swell:swell, lfo:lfo, lfoGain:lfoGain, base:0.55 };
+      return true;
+    }catch(e){ ctx = null; nodes = null; return false; }
+  }
+
+  function applyScene(name){
+    var cfg = SCENE[name];
+    if(!cfg || !nodes) return;
+    var t = ctx.currentTime;
+    nodes.filt.type = cfg.type;
+    nodes.filt.frequency.setTargetAtTime(cfg.freq, t, 0.4);
+    nodes.filt.Q.setTargetAtTime(cfg.q, t, 0.4);
+    nodes.lfo.frequency.setTargetAtTime(cfg.lfoRate, t, 0.4);
+    nodes.lfoGain.gain.setTargetAtTime(cfg.lfoDepth, t, 0.4);
+    nodes.base = cfg.base;
+  }
+
+  function targetGain(){
+    if(!cur.playing || cur.vol <= 0) return 0;
+    var g = Math.min(0.5, (cur.vol / 100) * (nodes && nodes.base ? nodes.base : 0.5) * 1.1);
+    if(cur.state === 'noise') return 0;            /* NOISE：声景压低到 0 */
+    if(cur.state === 'calming') return g * 0.35;   /* 冷却缓冲：压低等待确认 */
+    return g;                                      /* CALM：渐入到目标音量 */
+  }
+
+  function sync(){
+    if(!ctx || !master) return;
+    if(ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    var t = ctx.currentTime, g = targetGain();
+    master.gain.cancelScheduledValues(t);
+    master.gain.setTargetAtTime(g, t, cur.state === 'calm' ? 0.9 : 0.15);   /* CALM 慢渐入，NOISE 快压低 */
+  }
+
+  window.EmberSighAmbient = {
+    update: function(d){
+      if(!d) return;
+      if(d.scene) cur.scene = d.scene;
+      if(typeof d.vol === 'number') cur.vol = d.vol;
+      cur.playing = !!(d.sound && d.playing);
+      if(d.state) cur.state = d.state;
+      if(!gesture || !ensure()) return;   /* 浏览器要求先有用户手势才能出声 */
+      applyScene(cur.scene); sync();
+    },
+    setState: function(s){ if(s){ cur.state = s; sync(); } },
+    isReady: function(){ return !!ctx; },
+    level: function(){ return master ? master.gain.value : 0; }
+  };
+
+  window.addEventListener('ember:phone-control', function(e){ window.EmberSighAmbient.update(e.detail); });
+  /* 控制台状态机 / 真实硬件状态变化 → 声景随之渐入或压低 */
+  window.addEventListener('ember:state', function(e){
+    var s = e && e.detail && e.detail.state;
+    if(s) window.EmberSighAmbient.setState(s);
+  });
+
+  /* 只有操作手机界面（播放/场景/音量/声音开关）才解锁音频，避免点页面任意处突然出声 */
+  var mock = document.querySelector('.phone-mock');
+  if(mock) mock.addEventListener('pointerdown', function(){ gesture = true; if(ensure()){ applyScene(cur.scene); sync(); } }, true);
+})();
+
 /* ── 6. Toast 提示条（先定义，实验室视图会用到） ── */
 window.toast = function(msg, ico, type){
   var el = $('toast');
@@ -3290,11 +3429,11 @@ window.emergencyFlash = function(){
   window._emgT2 = setTimeout(function(){ el.classList.remove('on','out'); }, 2050);
 };
 
-/* ── 6.6 产品图降级：实机照片缺失时替换为优雅占位块，不破坏排版 ── */
+/* ── 6.6 产品图降级：概念渲染图缺失时替换为优雅占位块，不破坏排版 ── */
 window.imgFallback = function(img){
   var d = document.createElement('div');
   d.className = 'img-fallback' + (img.className && img.className !== 'img-fallback' ? ' ' + img.className : '');
-  d.textContent = '📷 实机照片待补充';
+  d.textContent = '📷 概念渲染待补充';
   if(img.parentNode) img.parentNode.replaceChild(d, img);
 };
 
@@ -3532,11 +3671,11 @@ function paintScreen(){
   }
   if(state === 'calm'){
     scrMain.textContent = 'Calm';
-    scrSub.textContent = Math.round(rms) + ' dB · 环境稳定';
+    scrSub.textContent = Math.round(rms) + ' dBFS · 环境稳定';
     scrFoot.textContent = 'SCENE · 森林鸟鸣 42% ｜ AROMA · ' + aromaFootText();
   } else if(state === 'noise'){
     scrMain.textContent = 'Noise!';
-    scrSub.textContent = Math.round(rms) + ' dB · 突发噪音';
+    scrSub.textContent = Math.round(rms) + ' dBFS · 突发噪音';
     scrFoot.textContent = 'FALLBACK · 声景 0% ｜ AROMA OFF ｜ LED 防守暗红';
   } else {
     scrMain.textContent = 'Calming…';
@@ -3567,8 +3706,8 @@ setInterval(function(){
   telSync();
   $('ftRms').textContent = Math.round(rms);
   $('ftRms').className = rms > 150 ? 'v-rose' : '';
-  if(state === 'calm') scrSub.textContent = Math.round(rms) + ' dB · 环境稳定';
-  if(state === 'noise') scrSub.textContent = Math.round(rms) + ' dB · 突发噪音';
+  if(state === 'calm') scrSub.textContent = Math.round(rms) + ' dBFS · 环境稳定';
+  if(state === 'noise') scrSub.textContent = Math.round(rms) + ' dBFS · 突发噪音';
 }, 420);
 
 /* ── 状态迁移（模拟拍手与真实硬件共用） ── */
@@ -3619,10 +3758,9 @@ function paintDevice(s){
 window.paintDevice = paintDevice;   /* 供顶层 iframe 消息通道调用 */
 
 function updateBpm(){
-  if(serialMode) return;   /* 串口模式下 bpm 位显示真实 RMS，由 paintRealNumbers 负责 */
+  if(serialMode) return;   /* 串口模式下该位显示真实 RMS，由 paintRealNumbers 负责 */
   var bpmEl = $('bpm');
-  var v = state === 'noise' ? 24.0 : (state === 'calming' ? 16.0 : 12.6);
-  if(bpmEl) bpmEl.textContent = v.toFixed(1) + ' bpm';
+  if(bpmEl) bpmEl.textContent = 'RMS ' + String(Math.round(rms)).padStart(3,'0') + ' dBFS';
 }
 
 function enterNoise(triggerRms){
@@ -3711,6 +3849,22 @@ $('clapBtn').addEventListener('click', function(){
   setTimeout(function(){ if(state === 'calming') enterCalm(); }, 4400);
 });
 
+/* 手动下发硬件指令：CALM / CALMING / NOISE（需已连接串口） */
+(function(){
+  var box = $('hwSend');
+  if(!box) return;
+  box.querySelectorAll('.hw-send-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var cmd = b.dataset.cmd;
+      if(window.sendToHardware && window.sendToHardware(cmd)){
+        window.toast && window.toast('已下发指令 · ' + cmd, '→');
+      } else {
+        window.toast && window.toast('未连接硬件 · ' + cmd + ' 未发送', '⚠');
+      }
+    });
+  });
+})();
+
 /* 串口模式下点拍手 → 提示"请对硬件发声" */
 function hintHardwareOnly(){
   log('warn', 'SYS', '串口模式 · 请对真实硬件发声触发噪音（拍手 / 说话）');
@@ -3737,8 +3891,10 @@ var cdAnim = null;
 var calmHoldTimer = null;      /* UI 状态缓冲：NOISE → CALM 之间的 1.5s 橙色缓冲 */
 var serialBtn = $('serialBtn'), serialDot = $('serialDot'), serialText = $('serialText');
 
-/* 帧解析：DATA | RMS: 17 | STATE: CALM（对空格容错） */
-var SERIAL_RE = /DATA\s*\|\s*RMS:\s*(\d+)\s*\|\s*STATE:\s*(\w+)/i;
+/* 帧解析：DATA | RMS: 17 | STATE: CALM [| THR: 50/150]（对空格容错，THR 可选）
+   协议状态统一为 CALM / NOISE / CALMING；旧固件的 RECOVER 在 applyRealData 里映射为 CALMING。 */
+var SERIAL_RE = /DATA\s*\|\s*RMS:\s*(\d+)\s*\|\s*STATE:\s*(\w+)(?:\s*\|\s*THR:\s*(\d+)\s*[\/,:]\s*(\d+))?/i;
+window.__emberThr = null;   /* 固件回传的真实阈值 [quietTh, noiseTh]；null 表示仍是设计目标 50/150 */
 
 /* ── 统一硬件指令出口：全站唯一 window.emberWriter ──
    只在 connectSerial() 成功时创建一次；断开/异常时释放并清空。
@@ -3779,6 +3935,9 @@ function setSerialUI(on, msg){
   var status = $('serialStatus');
   if(status) status.classList.toggle('hw-connected', on);
   if(serialBtn) serialBtn.textContent = on ? '⏻ 断开设备' : '🔌 连接真实设备（USB）';
+  /* 接入真实硬件后，遥测不再是演示数据，隐藏徽章 */
+  var badge = $('telDemoBadge');
+  if(badge) badge.hidden = !!on;
 }
 
 /* 用真实数据驱动整套状态机
@@ -3791,10 +3950,10 @@ function paintRealNumbers(){
   telSync();
   $('ftRms').textContent = v;
   $('ftRms').className = dispRms > 150 ? 'v-rose' : '';
-  if(state === 'calm') scrSub.textContent = v + ' dB · 环境稳定';
-  if(state === 'noise') scrSub.textContent = v + ' dB · 突发噪音';
+  if(state === 'calm') scrSub.textContent = v + ' dBFS · 环境稳定';
+  if(state === 'noise') scrSub.textContent = v + ' dBFS · 突发噪音';
   var bpmEl = $('bpm');
-  if(bpmEl) bpmEl.textContent = 'RMS: ' + v;   /* 无心率数据，用真实 RMS 填充 */
+  if(bpmEl) bpmEl.textContent = 'RMS ' + String(v).padStart(3,'0') + ' dBFS';   /* 无心率传感器，用真实 RMS 填充 */
 }
 
 function ensureLerp(){
@@ -3817,11 +3976,19 @@ function clearCalmHold(){
   if(calmHoldTimer){ clearTimeout(calmHoldTimer); calmHoldTimer = null; }
 }
 
-function applyRealData(rmsVal, hwState){
+function applyRealData(rmsVal, hwState, thr){
   rms = rmsVal;
   if(dispRms === null) dispRms = rmsVal;   /* 首帧直接对齐，不从旧假值滑过来 */
 
+  /* 固件回传真实阈值时覆盖设计目标，并在页面上标出实测来源 */
+  if(thr && isFinite(thr[0]) && isFinite(thr[1])){
+    window.__emberThr = [thr[0], thr[1]];
+    var thEl = $('thrMeta');
+    if(thEl) thEl.textContent = 'THRESHOLD ' + thr[0] + ' / ' + thr[1] + ' · 固件回传';
+  }
+
   var s = String(hwState || '').toLowerCase();
+  if(s === 'recover') s = 'calming';   /* 兼容旧固件 RECOVER → CALMING */
   if(s && s !== state){
     if(s === 'noise'){
       /* 缓冲期内再闻噪音 → 取消缓冲，弹回红色 */
@@ -3861,7 +4028,7 @@ function handleSerialLine(line){
   }
   var m = line.match(SERIAL_RE);
   if(!m || !serialMode) return;
-  applyRealData(parseInt(m[1], 10), m[2]);
+  applyRealData(parseInt(m[1], 10), m[2], m[3] ? [parseInt(m[3], 10), parseInt(m[4], 10)] : null);
 }
 
 async function readLoop(){
@@ -3908,15 +4075,17 @@ function applySerialTelemetry(){
 }
 
 function restoreTelemetry(){
-  $('battVal').innerHTML = '87<small>%</small>';
-  $('battTrend').textContent = '▲ 充电中 · 280mA';
-  $('scentTrend').textContent = '松木 · 柑橘混合';
-  $('tempVal').innerHTML = '36.2<small>°C</small>';
-  $('tempTrend').textContent = '正常范围';
+  $('battVal').innerHTML = 'USB<small>5V</small>';
+  $('battTrend').textContent = '板载供电 · 无电池';
+  $('scentTrend').textContent = 'free heap ' + telHeap + ' KB';
+  $('tempVal').innerHTML = '--<small>°C</small>';
+  $('tempTrend').textContent = '累计喷雾 --（估算）';
+  var badge = $('telDemoBadge');
+  if(badge) badge.hidden = false;
   var ps = $('phoneSmall');
-  if(ps) ps.textContent = 'BREATHING · 深蓝呼吸';
+  if(ps) ps.textContent = 'AMBIENT RMS · 深蓝呼吸';
   var bpmEl = $('bpm');
-  if(bpmEl) bpmEl.textContent = '12.6 bpm';
+  if(bpmEl) bpmEl.textContent = 'RMS ' + String(Math.round(rms)).padStart(3,'0') + ' dBFS';
 }
 
 /* 释放全局唯一 writer；任何断开路径都必须经过这里 */
@@ -4120,11 +4289,11 @@ paintScreen();
 emitState();   /* 右侧香氛机展示与左侧状态机首帧对齐 */
 $('ftAroma').textContent = aromaFootText();
 log('ok','SYS','EmberSigh 控制台已就绪 · LVGL v9.6');
-log('dim','MIC','ES8311 Codec 初始化完成 · 48kHz / 16bit / 左声道');
+log('dim','MIC','I2S MEMS 数字麦克风初始化完成 · 48kHz / 16bit / 左声道');
 log('dim','HAL','阈值 安静&lt;50 / 噪音&gt;150 · 迟滞区间启用');
 log('dim','I2S','森林鸟鸣 WAV 已嵌入固件 · 12s / EMBED_FILES');
 log('dim','MOS','加湿器通道待命 · 目标配比 薰衣草 82%');
-log('dim','LED','WS2812 ×16 灯环 · RMT 通道就绪');
+log('dim','LED','RGB 灯环就绪 · MVP 板载单颗（GPIO48）/ 全功能 8 颗（规划）');
 
 /* 安静时周期性心跳日志（仅控制台视图可见时输出，避免隐藏视图积攒日志；串口模式下让位给真实日志） */
 setInterval(function(){
@@ -4140,27 +4309,28 @@ setInterval(function(){
   }
 }, 9000);
 
-/* ── 遥测：呼吸 bpm / 电量 / 香氛余量 / 核心温度（串口接入后模拟遥测暂停） ── */
-var telBpm = 12.6, telBatt = 87, telTemp = 36.2;
+/* ── 遥测：Power / Uptime / Chip Temp / free heap / 累计喷雾（估算）
+   未接串口时这些值由本地演示逻辑产生，徽章提示「演示数据」；串口接入后徽章隐藏，
+   固件回传的 TEMP / HEAP / MIST 字段会覆盖对应读数。 ── */
+var telBoot = Date.now(), telTemp = 41.5, telHeap = 212, telMist = 0;
+function fmtDur(sec){
+  var s = Math.max(0, Math.floor(sec)), h = Math.floor(s/3600), m = Math.floor(s%3600/60), ss = s%60;
+  var p2 = function(n){ return String(n).padStart(2,'0'); };
+  return p2(h) + ':' + p2(m) + ':' + p2(ss);
+}
 setInterval(function(){
-  if(serialMode) return;
-  var target = state === 'noise' ? 24 + Math.random()*4 : (state === 'calming' ? 16 : 12.6);
-  telBpm = lerp(telBpm, target, .3);
-  var bpmEl = $('bpm');
-  if(bpmEl) bpmEl.textContent = telBpm.toFixed(1) + ' bpm';
+  /* uptime 是页面真实计时，不属于演示数据 */
+  var uv = $('scentVal'), ut = $('scentTrend');
+  if(uv) uv.textContent = fmtDur((Date.now() - telBoot) / 1000);
+  if(ut) ut.textContent = 'free heap ' + telHeap + ' KB';
 
-  telTemp = clamp(telTemp + (Math.random() - .5) * .16, 35.2, 37.6);
-  $('tempVal').innerHTML = telTemp.toFixed(1) + '<small>°C</small>';
-
-  if(Math.random() < .12){
-    telBatt = clamp(telBatt + (Math.random() < .5 ? -1 : 1), 58, 100);
-    $('battVal').innerHTML = telBatt + '<small>%</small>';
-  }
-  if(Math.random() < .08){
-    var sv = $('scentVal');
-    var sc = clamp(parseFloat(sv.textContent) - .5, 20, 100);
-    sv.innerHTML = Math.round(sc) + '<small>%</small>';
-  }
+  if(serialMode) return;   /* 串口接入后由真实回传字段驱动 */
+  telTemp = clamp(telTemp + (Math.random() - .5) * .2, 38.5, 46.0);
+  telHeap = clamp(telHeap + Math.round((Math.random() - .5) * 2), 196, 228);
+  if(state !== 'noise') telMist += 1.6;   /* 仅在非退让态累计喷雾时间（估算） */
+  var tv = $('tempVal'), tt = $('tempTrend');
+  if(tv) tv.innerHTML = telTemp.toFixed(1) + '<small>°C</small>';
+  if(tt) tt.textContent = '累计喷雾 ' + fmtDur(telMist) + '（估算）';
 }, 1600);
 })();
 

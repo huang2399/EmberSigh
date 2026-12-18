@@ -69,11 +69,12 @@
       global.addEventListener('resize', function () { self.chart && self.chart.resize(); });
     }
 
-    /* ---------- 16 颗 LED ---------- */
+    /* ---------- 灯环：全功能版规划 8 颗（MVP 为板载单颗 RGB） ---------- */
     var ring = $('ledRing');
-    for (var i = 0; i < 16; i++) {
+    var LED_N = ES.LED_COUNT || 8;
+    for (var i = 0; i < LED_N; i++) {
       var led = document.createElement('i');
-      var a = (-90 + i * 22.5) * Math.PI / 180;
+      var a = (-90 + i * (360 / LED_N)) * Math.PI / 180;
       led.style.left = (50 + Math.cos(a) * 42) + '%';
       led.style.top = (50 + Math.sin(a) * 42) + '%';
       ring.appendChild(led);
@@ -481,7 +482,7 @@
     ledBadge.textContent = ES.faults.light ? 'FAULT' : (ctx.light.mode === 'WARM' ? 'WARM' : 'DIM');
     ledBadge.className = 'act-badge' + (ctx.light.mode === 'WARM' && !ES.faults.light ? '' : ' off');
     var ledEls = $('ledRing').children;
-    for (var l = 0; l < 16; l++) {
+    for (var l = 0; l < ledEls.length; l++) {
       var led = ctx.light.leds[l];
       var a = U.clamp(led.brightness, 0, 1) * (ES.faults.light ? 0.3 : 1);
       ledEls[l].style.background = U.rgb(led.color[0], led.color[1], led.color[2], a);

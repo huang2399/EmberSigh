@@ -132,7 +132,7 @@
             <div class="tft-head"><span class="tft-state"><i></i><b data-tft-state>QUIET</b></span><span data-tft-time>22:30</span></div>
             <div class="tft-rule"></div>
             <div class="tft-center"><div class="tft-moon" data-tft-icon>☾</div><div class="tft-mode" data-tft-mode>SLEEP</div></div>
-            <div class="tft-row"><span>RMS</span><b data-tft-rms>042</b><span>dB</span><span class="tft-spacer"></span><span data-tft-env>CALM</span></div>
+            <div class="tft-row"><span>RMS</span><b data-tft-rms>042</b><span>dBFS</span><span class="tft-spacer"></span><span data-tft-env>CALM</span></div>
             <div class="tft-meter"><i data-tft-meter></i></div>
             <div class="tft-rows">
               <div><span>♪ FOREST</span><b data-tft-audio>62%</b></div>
@@ -180,7 +180,7 @@
       <div class="formula-box">
         <div>FORMULA</div>
         <code>EMA = α · AVG + (1−α) · EMA<sub>prev</sub></code>
-        <small>α = 0.2 · 阈值 50 / 150 · 迟滞三态</small>
+        <small>α = 0.2 · 阈值 50 / 150（设计目标）· 迟滞三态</small>
       </div>
       <div class="decision-box" id="decisionReason">等待环境输入…</div>
     </div>
@@ -226,10 +226,10 @@
     </div>
 
     <div class="panel actuator" id="lightCard">
-      <div class="act-head"><span class="act-ico">◉</span><div><h3>氛围灯环</h3><small>WS2812 × 16 RGB</small></div><span class="act-badge" id="ledStatus">WARM</span></div>
+      <div class="act-head"><span class="act-ico">◉</span><div><h3>氛围灯环</h3><small>MVP 板载单颗 RGB（GPIO48）· 全功能 8 颗（规划）</small></div><span class="act-badge" id="ledStatus">WARM</span></div>
       <div class="led-stage"><div class="led-ring" id="ledRing"></div><div class="led-center"><b id="ledBrightnessValue">70%</b><span>BRIGHTNESS</span></div></div>
       <input type="range" id="ledBrightness" min="0" max="100" value="70" step="1" aria-label="灯环亮度">
-      <div class="act-buttons"><button class="btn btn-ghost" id="btnBreath">呼吸效果：开</button><span class="led-count">16 / 16 LEDs</span></div>
+      <div class="act-buttons"><button class="btn btn-ghost" id="btnBreath">呼吸效果：开</button><span class="led-count">MVP 1 颗 RGB（GPIO48）· 全功能 8 颗（规划）</span></div>
       <div class="act-note">每颗灯珠独立颜色与亮度 · 退让时平滑过渡至暗红，无突变闪烁</div>
     </div>
   </div>
@@ -264,7 +264,7 @@
         <label class="fault"><input type="checkbox" id="faultMic"><span><b>麦克风失效</b><small>停止产生有效采样</small></span></label>
         <label class="fault"><input type="checkbox" id="faultAudio"><span><b>音频模块失效</b><small>MAX98357A 离线</small></span></label>
         <label class="fault"><input type="checkbox" id="faultAroma"><span><b>香氛模块失效</b><small>MOS 通道无响应</small></span></label>
-        <label class="fault"><input type="checkbox" id="faultLight"><span><b>灯环失效</b><small>WS2812 无响应</small></span></label>
+        <label class="fault"><input type="checkbox" id="faultLight"><span><b>灯环失效</b><small>RGB 无响应</small></span></label>
         <label class="fault"><input type="checkbox" id="faultBattery"><span><b>低电量</b><small>系统降额运行</small></span></label>
         <label class="fault"><input type="checkbox" id="faultSensor"><span><b>传感器数据异常</b><small>RMS 输入冻结</small></span></label>
       </div>
